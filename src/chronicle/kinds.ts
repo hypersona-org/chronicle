@@ -1,13 +1,13 @@
 // The kinds Chronicle reads and writes. All of them are shipped with the server: journal, people and calendar 1.0.0
 // (PR 320) and todo. Journal entries and photos are ordinary kinds: a grant on Markdown files or on images covers them.
 
-export const ENTRY = 'https://hypersona.org/shapehub/journal/1.0.0#Entry'
-export const PHOTO = 'https://hypersona.org/shapehub/journal/1.0.0#Photo'
-export const PERSON = 'https://hypersona.org/shapehub/people/1.0.0#Person'
-export const EVENT = 'https://hypersona.org/shapehub/calendar/1.0.0#Event'
+export const ENTRY = 'https://hypersona.org/shapehub/journal@1.0.0#Entry'
+export const PHOTO = 'https://hypersona.org/shapehub/journal@1.0.0#Photo'
+export const PERSON = 'https://hypersona.org/shapehub/people@1.0.0#Person'
+export const EVENT = 'https://hypersona.org/shapehub/calendar@1.0.0#Event'
 /** Every version of the to-do shape another app may have written. Chronicle only reads them. */
 export const TODOS = [
-  'https://hypersona.org/shapehub/todo/1.4.0#Todo',
+  'https://hypersona.org/shapehub/todo@1.4.0#Todo',
   'https://hypersona.org/shapehub/todo/1.3.0#Todo',
   'https://hypersona.org/shapehub/todo/1.2.0#Todo',
   'https://hypersona.org/shapehub/todo/1.1.0#Todo',

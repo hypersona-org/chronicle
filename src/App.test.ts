@@ -69,9 +69,9 @@ describe('Chronicle', () => {
     // Hypersona refuses a request whose details name more than one purpose (AuthorizationDetails).
     expect(new Set(details.map(detail => detail.purpose)).size).toBe(1)
     expect(details.map(detail => [detail.datatypes, detail.actions])).toEqual([
-      [['https://hypersona.org/shapehub/journal/1.0.0#Entry', 'https://hypersona.org/shapehub/journal/1.0.0#Photo'], ['read', 'create', 'modify', 'delete']],
-      [['https://hypersona.org/shapehub/people/1.0.0#Person'], ['read', 'create', 'modify']],
-      [['https://hypersona.org/shapehub/calendar/1.0.0#Event', 'https://hypersona.org/shapehub/todo/1.4.0#Todo'], ['read']],
+      [['https://hypersona.org/shapehub/journal@1.0.0#Entry', 'https://hypersona.org/shapehub/journal@1.0.0#Photo'], ['read', 'create', 'modify', 'delete']],
+      [['https://hypersona.org/shapehub/people@1.0.0#Person'], ['read', 'create', 'modify']],
+      [['https://hypersona.org/shapehub/calendar@1.0.0#Event', 'https://hypersona.org/shapehub/todo@1.4.0#Todo'], ['read']],
     ])
   })
 

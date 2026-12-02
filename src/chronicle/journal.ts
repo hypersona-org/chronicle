@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 import type { Client, FileData, FileKind, Member } from '@hypersona-org/sdk'
-import { LwsError, findOrCreateContainer, inParallel } from '@hypersona-org/sdk'
+import { LwsError, findOrCreateContainer, inParallel, sameVersion } from '@hypersona-org/sdk'
 import type { Folder, Row, Synced, SyncOptions } from '@hypersona-org/sdk/sync'
 import { openFileSync, openSync } from '@hypersona-org/sdk/sync'
 import type { Event as StoredEvent } from '@/generated/event'
@@ -479,7 +479,7 @@ export class Journal {
     const metadata = await this.client.lws.describedBy(iri)
     const current = await this.client.lws.read(metadata)
     const kept = (await parse(current.text, current.mediaType, metadata, this.loadContext))
-      .filter(t => !(t.subject.value === iri && (managed.includes(t.predicate) || (t.predicate === CONFORMS_TO && t.object.value === kind))))
+      .filter(t => !(t.subject.value === iri && (managed.includes(t.predicate) || (t.predicate === CONFORMS_TO && sameVersion(t.object.value, kind)))))
     const triples = [...kept, fact(iri, CONFORMS_TO, ref(kind)), ...details]
     await this.client.lws.replace(metadata, toTurtle(triples), 'text/turtle', current.etag)
   }
