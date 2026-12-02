@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { SelectRoot, SelectTrigger } from 'reka-ui'
+import { SelectContent, SelectItem } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { Journal } from '../journal'
-import { counted, daySky, dayTimeline, dayTitle, inMonth, monthName, monthStats, parseDay, places } from '../month'
+import { counted, daySky, dayTimeline, dayTitle, entriesByMonth, entriesInYear, inMonth, monthName, monthStats, parseDay, pickableYears, places } from '../month'
 import CalendarGrid from './CalendarGrid.vue'
 import DayTimeline from './DayTimeline.vue'
 import PlacesMap from './PlacesMap.vue'
@@ -32,9 +34,19 @@ const days = computed(() => {
   return [...all].sort().reverse().map(date => ({ date, moments: dayTimeline(date, state.value.entries, state.value.events, state.value.todos) }))
 })
 
-function move(by: number) {
-  const next = new Date(year.value, month.value - 1 + by, 1)
+/** The years and months the title offers to jump to, with how many entries each holds. */
+const years = computed(() => pickableYears(state.value.entries, year.value, parseDay(props.today).getFullYear())
+  .map(value => ({ value, entries: entriesInYear(state.value.entries, value) })))
+const months = computed(() => entriesByMonth(state.value.entries, year.value)
+  .map((entries, i) => ({ value: i + 1, name: monthName(i + 1), entries })))
+
+function show(toYear: number, toMonth: number) {
+  const next = new Date(toYear, toMonth - 1, 1)
   day.value = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-01`
+}
+
+function move(by: number) {
+  show(year.value, month.value + by)
 }
 </script>
 
@@ -44,11 +56,27 @@ function move(by: number) {
       <div>
         <div class="c-month-year">
           <button type="button" class="c-step" aria-label="Previous month" @click="move(-1)">‹</button>
-          <span class="c-eyebrow">{{ year }}</span>
+          <SelectRoot :model-value="String(year)" @update:model-value="show(Number($event), month)">
+            <SelectTrigger class="c-pick" :aria-label="`Year, ${year}`"><span class="c-eyebrow">{{ year }}</span><span class="c-pick-mark" aria-hidden="true">⌄</span></SelectTrigger>
+            <SelectContent position="popper" align="start" class="c-pick-list">
+              <SelectItem v-for="option in years" :key="option.value" :value="String(option.value)" :text-value="String(option.value)">
+                {{ option.value }}<span v-if="option.entries" class="c-pick-count">{{ option.entries }}</span>
+              </SelectItem>
+            </SelectContent>
+          </SelectRoot>
           <span class="c-eyebrow c-phone-only"> · {{ counted(stats.entries, 'entry', 'entries') }} · {{ counted(stats.photos, 'photo', 'photos') }}</span>
           <button type="button" class="c-step" aria-label="Next month" @click="move(1)">›</button>
         </div>
-        <h1 class="c-title c-month-name">{{ monthName(month) }}</h1>
+        <h1 class="c-title c-month-name">
+          <SelectRoot :model-value="String(month)" @update:model-value="show(year, Number($event))">
+            <SelectTrigger class="c-pick" :aria-label="`Month, ${monthName(month)} ${year}`">{{ monthName(month) }}</SelectTrigger>
+            <SelectContent position="popper" align="start" class="c-pick-list">
+              <SelectItem v-for="option in months" :key="option.value" :value="String(option.value)" :text-value="option.name">
+                {{ option.name }}<span v-if="option.entries" class="c-pick-count">{{ option.entries }}</span>
+              </SelectItem>
+            </SelectContent>
+          </SelectRoot>
+        </h1>
       </div>
       <dl class="c-stats">
         <div><dt>{{ stats.entries === 1 ? 'entry' : 'entries' }}</dt><dd>{{ stats.entries }}</dd></div>
@@ -94,6 +122,10 @@ function move(by: number) {
 .c-month-year { display: flex; align-items: center; gap: 6px; }
 .c-step { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--c-faint); font-size: 18px; line-height: 1; }
 .c-step:hover { background: #f1e9df; color: var(--c-ink); }
+.c-pick { display: inline-flex; align-items: center; gap: 4px; margin: 0 -4px; padding: 0 4px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; line-height: inherit; cursor: pointer; }
+.c-pick:hover, .c-pick[data-state='open'] { background: #f1e9df; }
+.c-pick:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.c-pick-mark { font-size: 11px; line-height: 1; color: var(--c-accent); transform: translateY(-2px); }
 .c-month-name { font-size: 96px; line-height: 1; letter-spacing: -0.03em; }
 .c-stats { display: flex; gap: 28px; margin: 0 0 4px; }
 .c-stats > div { display: grid; }
@@ -125,4 +157,12 @@ function move(by: number) {
   .c-day-sheet { margin: 4px -16px 0; padding: 20px 20px 8px; border-radius: 24px 24px 0 0; background: var(--c-card); box-shadow: 0 -2px 12px rgb(30 27 24 / 5%); }
   .c-day-title .c-title { font-size: 28px; }
 }
+</style>
+
+<style>
+/* The picker lists open in a portal, outside this component's scope. */
+.c-pick-list { width: auto; min-width: 180px; max-width: 280px; max-height: min(420px, var(--reka-select-content-available-height)); }
+.c-pick-list [data-slot='select-item'] > span:last-child { flex: 1; justify-content: space-between; gap: 24px; }
+.c-pick-list [data-position='popper'] { min-width: 0 !important; }
+.c-pick-count { color: var(--c-faint); font-variant-numeric: tabular-nums; }
 </style>

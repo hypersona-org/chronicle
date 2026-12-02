@@ -40,6 +40,31 @@ export function inMonth(day: string, year: number, month: number): boolean {
   return day.startsWith(`${year}-${String(month).padStart(2, '0')}-`)
 }
 
+/**
+ * The years the month and year picker offers, newest first: every year with an entry, the year shown and the five
+ * years before this one, and next year, with no gaps between them.
+ */
+export function pickableYears(entries: Entry[], shown: number, thisYear: number): number[] {
+  const years = entries.filter(entry => isDay(entry.day)).map(entry => Number(entry.day.slice(0, 4)))
+  const from = Math.min(shown, thisYear - 5, ...years)
+  const to = Math.max(shown, thisYear + 1, ...years)
+  return Array.from({ length: to - from + 1 }, (_, i) => to - i)
+}
+
+/** How many entries each month of `year` holds, January first. */
+export function entriesByMonth(entries: Entry[], year: number): number[] {
+  const counts = Array.from({ length: 12 }, () => 0)
+  entries.forEach(entry => {
+    if (isDay(entry.day) && entry.day.startsWith(`${year}-`)) counts[Number(entry.day.slice(5, 7)) - 1]!++
+  })
+  return counts
+}
+
+/** How many entries `year` holds. */
+export function entriesInYear(entries: Entry[], year: number): number {
+  return entries.filter(entry => isDay(entry.day) && entry.day.startsWith(`${year}-`)).length
+}
+
 export type DayMark = { kind: 'photo', photo: string } | { kind: 'words' } | undefined
 
 /** What a calendar day shows: the first photo of its entries, a dot for an entry with words only, or nothing. */

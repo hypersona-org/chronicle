@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CalendarEvent, Entry, Person, Todo } from './journal'
-import { counted, dayLong, dayMark, dayOfMonth, daySky, dayTimeline, dayTitle, isDay, layout, monthGrid, monthStats, places, weekdayShort } from './month'
+import { counted, dayLong, dayMark, dayOfMonth, daySky, dayTimeline, dayTitle, entriesByMonth, entriesInYear, isDay, layout, monthGrid, monthStats, pickableYears, places, weekdayShort } from './month'
 
 const anna: Person = { iri: 'urn:uuid:anna', node: 'urn:uuid:anna', record: 'https://h.test/r/anna', name: 'Anna Peeters', email: [], telephone: [] }
 
@@ -58,6 +58,25 @@ describe('the month', () => {
       expect(point.x).toBeGreaterThanOrEqual(0)
       expect(point.x).toBeLessThanOrEqual(1)
     }
+  })
+})
+
+describe('the month and year picker', () => {
+  it('offers every year from the oldest entry to next year, newest first', () => {
+    const entries = [entry('2014-03-02'), entry('2026-11-20'), entry('')]
+    expect(pickableYears(entries, 2026, 2026)).toEqual(Array.from({ length: 14 }, (_, i) => 2027 - i))
+  })
+
+  it('offers the five years before this one and next year when the journal is new, and keeps the year shown', () => {
+    expect(pickableYears([], 2026, 2026)).toEqual([2027, 2026, 2025, 2024, 2023, 2022, 2021])
+    expect(pickableYears([], 2031, 2026)).toEqual([2031, 2030, 2029, 2028, 2027, 2026, 2025, 2024, 2023, 2022, 2021])
+  })
+
+  it('counts the entries of each month of a year, and of the year', () => {
+    const entries = [entry('2026-01-05'), entry('2026-01-09', { time: '08:00' }), entry('2026-12-01'), entry('2025-01-05'), entry('')]
+    expect(entriesByMonth(entries, 2026)).toEqual([2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1])
+    expect(entriesInYear(entries, 2026)).toBe(3)
+    expect(entriesInYear(entries, 2024)).toBe(0)
   })
 })
 
