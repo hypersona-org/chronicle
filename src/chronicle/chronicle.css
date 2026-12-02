@@ -1,0 +1,227 @@
+/* Chronicle's own look (Figma v43 and v44, approved 18 Nov 2026): warm paper, ink, one coral accent. Titles in
+   Instrument Serif, writing in Literata, the interface in Instrument Sans. Everything sits under .chronicle so the
+   Folio parts in the same app keep their own look. */
+
+.chronicle {
+  --c-paper: #fbf7f2;
+  --c-sidebar: #f8f2ea;
+  --c-card: #ffffff;
+  --c-ink: #1e1b18;
+  --c-text: #3b352f;
+  --c-muted: #7a716a;
+  --c-faint: #a59c93;
+  --c-line: #ece4da;
+  --c-accent: #e2684a;
+  --c-accent-ink: #c4502f;
+  --c-accent-soft: #fbe5dc;
+  --c-calendar: #c4650a;
+  --c-tasks: #6b4bc2;
+  --c-agent: #5b4fe0;
+  --c-person-soft: #fbe4d2;
+  --c-person: #c4650a;
+  --c-land: #efe7da;
+  --c-water: #bcd5e5;
+  --c-park: #d6e5c6;
+  --f-title: 'Instrument Serif', 'Times New Roman', serif;
+  --f-text: 'Literata Variable', Georgia, serif;
+  --f-ui: 'Instrument Sans Variable', system-ui, sans-serif;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.chronicle *, .chronicle *::before, .chronicle *::after { box-sizing: border-box; }
+.chronicle button:where(:not([data-slot])) { font: inherit; color: inherit; cursor: pointer; }
+.chronicle a { color: inherit; }
+.chronicle :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: 6px; }
+
+.c-layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; min-height: 100dvh; }
+.c-sidebar {
+  position: sticky; top: 0; height: 100vh; height: 100dvh;
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 26px 16px 16px; border-right: 1px solid var(--c-line); background: var(--c-paper);
+  /* Above the page beside it, so the persona menu's backdrop covers the maps and a click beside the menu closes it. */
+  z-index: 5;
+}
+.c-sidebar .c-wordmark { margin: 0 0 18px 8px; }
+.c-nav { all: unset; display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; font-size: 14px; color: var(--c-ink); cursor: pointer; }
+.c-nav:hover { background: #f3ece3; }
+.c-nav[aria-current='page'] { background: var(--c-accent-soft); color: var(--c-accent-ink); }
+.c-nav .c-count { margin-left: auto; font-size: 12px; color: var(--c-faint); }
+.c-side-label { margin: 22px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-faint); }
+.c-shelf[aria-current='true'] { background: #f3ece3; font-weight: 600; }
+.c-dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.c-shelf .c-dot { margin: 0 3px; }
+.c-sidebar-foot { margin-top: auto; display: grid; gap: 10px; }
+.c-note-card { padding: 14px; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-card); font-size: 12px; color: var(--c-muted); }
+.c-note-card strong { display: block; margin-bottom: 4px; color: var(--c-ink); font-size: 13px; }
+/* The suite's persona switcher (suite/PersonaSwitcher.vue) and menu (components/PersonaMenu.vue) in Chronicle's colours,
+   Figma v68: the same element as in Folio, under the wordmark on a desktop and as a pill in the phone header. */
+.chronicle .c-switcher { margin: 0 0 14px; }
+.chronicle .persona-switch { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px 7px 7px; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-card); color: var(--c-ink); font: inherit; cursor: pointer; }
+.chronicle .persona-switch:hover { background: #fffdfa; border-color: #e0d6ca; }
+.chronicle .persona-switch-picture { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--c-ink); color: var(--c-card); font-size: 13px; font-weight: 600; }
+.chronicle .persona-switch-name { flex: 1; min-width: 0; overflow: hidden; font-size: 13px; font-weight: 600; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.chronicle .persona-switch-state { flex: none; color: var(--c-faint); font-size: 11px; }
+.chronicle .persona-switch-state.off { color: #c0392b; }
+.chronicle .persona-switch-state.away { color: var(--c-calendar); }
+.chronicle .compact .persona-switch { gap: 6px; width: auto; padding: 4px 10px 4px 4px; border-radius: 999px; }
+/* A round pill holds a round picture. */
+.chronicle .compact .persona-switch-picture { width: 26px; height: 26px; border-radius: 50%; }
+.chronicle .compact .persona-switch-name { flex: none; max-width: 40vw; font-size: 13px; }
+.chronicle .persona-menu { top: 142px; left: 16px; width: 300px; padding: 0; overflow: hidden; border: 1px solid var(--c-line); border-radius: 14px; background: var(--c-card); box-shadow: 0 12px 32px rgb(30 27 24 / 14%); color: var(--c-ink); }
+.chronicle .menu-persona { padding: 16px; }
+.chronicle .menu-eyebrow { color: var(--c-faint); font-size: 11px; letter-spacing: 0.08em; }
+.chronicle .menu-heading { font-size: 16px; }
+.chronicle .menu-sub, .chronicle .menu-text { color: var(--c-muted); }
+.chronicle .menu-text { font-size: 13px; line-height: 18px; }
+.chronicle .menu-primary { min-height: 38px; border-radius: 999px; background: var(--c-accent-ink); color: #fff; font-size: 14px; }
+.chronicle .persona-menu hr { margin: 0; background: var(--c-line); }
+.chronicle .menu-item { padding: 12px 16px; border-radius: 0; font-size: 14px; font-weight: 500; }
+.chronicle .menu-item .menu-sub { font-weight: 400; color: var(--c-faint); }
+.chronicle button.menu-item:hover { background: #f8f3ec; }
+.chronicle .menu-danger { color: #c0392b; }
+@media (max-width: 899px) {
+  .chronicle .menu-away { background: rgb(30 27 24 / 28%); }
+  .chronicle .persona-menu { top: auto; bottom: 0; left: 0; width: 100%; padding: 8px 0 calc(24px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; }
+  .chronicle .persona-menu::before { content: ''; display: block; width: 36px; height: 4px; margin: 0 auto 4px; border-radius: 2px; background: var(--c-line); }
+  .chronicle .menu-persona { padding: 12px 20px 18px; }
+  .chronicle .menu-heading { font-size: 18px; }
+  .chronicle .menu-primary { min-height: 46px; font-size: 15px; }
+  .chronicle .menu-item { padding: 14px 20px; font-size: 15px; }
+}
+.c-banner.c-lost, .c-banner.c-switched { display: flex; justify-content: space-between; }
+
+.c-main { min-width: 0; padding: 28px 36px 40px; }
+.c-tabbar { display: none; }
+
+/* Wordmark: the sun on the horizon, and the name in Instrument Serif italic. */
+.c-wordmark { display: flex; align-items: center; gap: 8px; color: var(--c-accent); }
+.c-wordmark-name { font-family: var(--f-title); font-style: italic; font-size: 36px; line-height: 1; letter-spacing: -0.01em; }
+.c-wordmark.is-small .c-wordmark-name { font-size: 20px; }
+
+.c-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-accent); }
+.c-title { margin: 0; font-family: var(--f-title); font-weight: 400; color: var(--c-ink); letter-spacing: -0.015em; }
+.c-muted { color: var(--c-muted); }
+.c-faint { color: var(--c-faint); }
+
+.c-card { background: var(--c-card); border: 1px solid var(--c-line); border-radius: 16px; }
+
+.c-btn.c-new { width: 100%; justify-content: flex-start; margin: 4px 0 14px; font-size: 14px; }
+.c-key { margin-left: auto; padding: 0 6px; border-radius: 5px; background: rgb(255 255 255 / 22%); font: 600 11px/18px var(--f-ui, inherit); }
+.chronicle .c-fab { position: absolute; right: 16px; bottom: calc(100% + 17px); display: none; width: 56px; height: 56px; place-items: center; border: 0; border-radius: 50%; background: var(--c-accent); color: #fff; box-shadow: 0 8px 20px rgb(226 104 74 / 35%); }
+.chronicle .c-add { display: grid; width: 32px; height: 32px; place-items: center; border: 0; border-radius: 50%; background: var(--c-accent); color: #fff; }
+
+.c-banner { display: none; align-items: center; gap: 10px; margin-bottom: 18px; padding: 10px 14px; border-radius: 12px; background: #f6efe5; color: var(--c-text); font-size: 13px; }
+
+.c-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 4px; border: 0; border-radius: 999px; background: var(--c-person-soft); color: var(--c-person); font-size: 13px; font-weight: 600; }
+.c-avatar { display: inline-grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--c-person); color: #fff; font-size: 10px; font-weight: 700; }
+.c-chip.is-off { background: #f3ece3; color: var(--c-muted); }
+.c-chip.is-off .c-avatar { background: var(--c-faint); }
+
+.c-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; color: var(--c-muted); font-size: 13px; }
+.c-meta > span { display: inline-flex; align-items: center; gap: 5px; }
+
+.c-photo { display: block; width: 100%; height: 100%; object-fit: cover; background: #efe6da; }
+.c-photo-frame { overflow: hidden; border-radius: 10px; background: #efe6da; }
+
+
+.c-empty { max-width: 460px; margin: 12vh auto; text-align: center; }
+.c-empty .c-title { font-size: 44px; margin-bottom: 8px; }
+.c-empty p { color: var(--c-muted); }
+.c-empty .c-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+
+.c-error { padding: 10px 14px; border-radius: 10px; background: #fbe5e0; color: #8f2f1b; font-size: 13px; }
+
+.c-field { display: grid; gap: 6px; font-size: 12px; font-weight: 600; color: var(--c-muted); }
+/* Placeholders in Chronicle's ink, not the white of style.css, which Ownderlist's dark page used. */
+.chronicle input::placeholder,
+.chronicle textarea::placeholder { color: var(--c-faint); opacity: 1; }
+textarea.c-input { width: 100%; border: 1px solid var(--c-line); border-radius: 10px; background: var(--c-card); color: var(--c-ink); height: auto; min-height: 180px; padding: 12px; font: 17px/1.6 var(--f-text); resize: vertical; }
+.c-input:focus { outline: 2px solid var(--c-accent-soft); border-color: var(--c-accent); }
+
+.c-dialog-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgb(30 27 24 / 32%); }
+.c-dialog { width: min(640px, 100%); max-height: calc(100dvh - 40px); overflow: auto; padding: 24px; border-radius: 20px; background: var(--c-paper); box-shadow: 0 30px 60px rgb(30 27 24 / 20%); }
+
+@media (max-width: 760px) {
+  .c-layout { display: block; }
+  .c-sidebar { display: none; }
+  /* Room under the last item for the tab bar (about 73 px), the + and 16 px on each side of it. */
+  .c-main { padding: 20px 16px calc(168px + env(safe-area-inset-bottom)); }
+  .c-tabbar {
+    position: fixed; right: 0; bottom: 0; left: 0; z-index: 10;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 8px 8px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--c-line); background: var(--c-paper);
+  }
+  .c-tabbar .c-tab { all: unset; display: grid; justify-items: center; gap: 2px; padding: 6px 0; font-size: 12px; color: var(--c-faint); cursor: pointer; }
+  .c-tabbar .c-tab[aria-current='page'] { color: var(--c-accent); }
+  .chronicle .c-fab { display: grid; }
+  .c-banner { display: flex; }
+  .c-sample-card { display: none; }
+  .c-dialog-backdrop { align-items: end; padding: 0; }
+  .c-dialog { border-radius: 20px 20px 0 0; max-height: 92dvh; }
+}
+
+/* Chronicle's paper behind the app too, so a scroll past the ends shows it (style.css, `background` in suite/parts.ts). */
+html:has(.app.part-chronicle),
+html:has(.app.part-chronicle) body {
+  background: #fbf7f2;
+}
+
+/* Chronicle's values for the shared shadcn-vue components (src/components/ui), set on :root because menus and
+   dialogs render outside the app. The components themselves stay as they are. */
+:root:has(.app.part-chronicle) {
+  --f2-ui-font: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
+  --background: #ffffff;
+  --foreground: #1e1b18;
+  --card: #ffffff;
+  --card-foreground: #1e1b18;
+  --popover: #ffffff;
+  --popover-foreground: #1e1b18;
+  --primary: #e2684a;
+  --primary-foreground: #ffffff;
+  --secondary: #f1e9df;
+  --secondary-foreground: #1e1b18;
+  --muted: #f1e9df;
+  --muted-foreground: #7a716a;
+  --accent: #fbe5dc;
+  --accent-foreground: #c4502f;
+  --destructive: #c4502f;
+  --border: #ece4da;
+  --input: #ece4da;
+  --ring: #e2684a;
+  --radius: 0.625rem;
+}
+.c-btn { font-size: 13px; }
+.c-field-input { height: 38px; background: var(--c-card); font-size: 14px; }
+.c-month-modes [data-slot='tabs-list'] { height: 34px; }
+.c-month-modes [data-slot='tabs-trigger'] { padding: 0 14px; font-size: 14px; }
+
+/* The journal picker's list opens at the end of the page, outside .chronicle and over the editor dialog, so it names
+   its font and colours itself. */
+/* The editor's journal picker (components/JournalPicker.vue, Figma v68). Its menu renders outside .chronicle, so it
+   names Chronicle's colours itself. Open, the trigger takes a paper tint and a darker line, not the accent. */
+.c-jpick { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 5px; border: 1px solid var(--c-line); border-radius: 10px; background: var(--c-card); color: var(--c-ink); font: inherit; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.c-jpick:hover, .c-jpick[data-state='open'] { border-color: #d9cfc2; background: #f3ece2; }
+.c-jpick:focus-visible { outline: 2px solid #c4502f; outline-offset: 2px; }
+.c-jpick-name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-jpick-chev { color: #7a716a; }
+.c-jtile { display: grid; flex: none; width: 24px; height: 24px; place-items: center; border-radius: 7px; background: #f3ece3; color: #7a716a; }
+.c-jtile.is-new { border: 1px dashed #d9cfc2; background: transparent; }
+.c-jmenu { z-index: 30; width: 260px; padding: 6px; border: 1px solid #ece4da; border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgb(30 27 24 / 14%); color: #1e1b18; font-family: 'Instrument Sans Variable', system-ui, sans-serif; }
+.c-jmenu-label { padding: 6px 10px 4px; color: #a59c93; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.c-jmenu-row { gap: 10px; padding: 7px 10px 7px 8px; border-radius: 9px; cursor: pointer; }
+.c-jmenu-row[data-highlighted], .c-jmenu-row[data-current='true'] { background: #f6f1ea; color: #1e1b18; }
+.c-jmenu-row .c-jtile { width: 26px; height: 26px; }
+.c-jmenu-words { display: grid; flex: 1; gap: 1px; min-width: 0; }
+.c-jmenu-words strong { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.c-jmenu-words strong.is-plain { font-weight: 500; }
+.c-jmenu-words small { color: #a59c93; font-size: 12px; }
+.c-jmenu-check { color: #c4502f; }
+.c-jmenu-sep { margin: 4px 6px; background: #ece4da; }

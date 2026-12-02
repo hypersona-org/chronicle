@@ -1,0 +1,29 @@
+# Chronicle
+
+A journal of your days, with no backend of its own, on [Hypersona](https://hypersona.org): entries and photos, the people you were with and the places you went, with your calendar and your finished to-dos from [Folio](https://github.com/hypersona-org/folio) on the day they belong to. Everything lives in your own Hypersona persona, typed by shapes, so any app or agent you allow can read it too.
+
+It runs at https://chronicle.hypersona.org against the production Hypersona.
+
+## Run it
+
+You need Node 22 or later.
+
+```shell
+npm ci
+npm test            # unit tests (Vitest)
+npm run dev         # http://localhost:5183, against a local Hypersona (public/config.json)
+```
+
+## How it is built and hosted
+
+- **Connect.** [`src/App.vue`](src/App.vue) connects, handles the callback, a lost connection and a persona switch, and mounts [`ChronicleApp.vue`](src/chronicle/ChronicleApp.vue). Chronicle asks for the journal kinds, people, and to see calendar events and to-dos ([`src/chronicle/kinds.ts`](src/chronicle/kinds.ts)), with one purpose.
+- **Its own client ID document.** Chronicle's client id is `https://chronicle.hypersona.org/client.json`, served from this site.
+- **Map, places and weather.** The street map is MapLibre on OpenFreeMap's Positron style, place search is komoot's Photon, and the weather is Open-Meteo. Each is set at build time (`CHRONICLE_MAP_STYLE`, `CHRONICLE_GEOCODER`, `CHRONICLE_WEATHER`, `CHRONICLE_WEATHER_ARCHIVE`); empty turns it off. Their hosts are the only addresses besides Hypersona the page may fetch from.
+- **GitHub Pages.** `npm run build` runs `vite build`, then [`scripts/site.mjs`](scripts/site.mjs), which writes `/config.json` and `/client.json`, puts the content security policy in the page as a meta tag (Pages sends no headers), and copies the page to `/legal/*` and `/404.html`. [`.github/workflows/pages.yml`](.github/workflows/pages.yml) tests, builds and deploys `main`.
+- **Offline.** Chronicle installs as a PWA (`public/manifest.webmanifest`); the data offline is the SDK sync's device copy and outbox.
+- **Shapes.** Chronicle uses the kinds Hypersona ships (`journal`, `people`, `calendar`, `todo`), so this repository publishes no shape package.
+- **Legal.** The short Folio and Chronicle terms, privacy notice and list of providers are in [`legal/`](legal/README.md) and shown at `/legal/{name}`. All drafts for legal review.
+
+## License
+
+Apache-2.0

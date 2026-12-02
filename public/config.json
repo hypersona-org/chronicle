@@ -1,0 +1,9 @@
+{
+  "issuer": "http://localhost:8080",
+  "clientId": "http://localhost:8080/clients/demo/chronicle",
+  "parts": {
+    "tasks": "http://localhost:5180/tasks",
+    "docs": "http://localhost:5180/docs",
+    "slides": "http://localhost:5180/slides"
+  }
+}

@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest'
+import type { CalendarEvent, Entry, Person, Todo } from './journal'
+import { counted, dayLong, dayMark, dayOfMonth, daySky, dayTimeline, dayTitle, isDay, layout, monthGrid, monthStats, places, weekdayShort } from './month'
+
+const anna: Person = { iri: 'urn:uuid:anna', node: 'urn:uuid:anna', record: 'https://h.test/r/anna', name: 'Anna Peeters', email: [], telephone: [] }
+
+function entry(day: string, extra: Partial<Entry['body']> = {}, about: string[] = []): Entry {
+  return { iri: `https://h.test/r/${day}-${extra.time ?? ''}`, title: day, day, about, journal: 'daily', body: { text: '', photos: [], ...extra } }
+}
+
+describe('the month', () => {
+  it('lays November 2026 out Monday first', () => {
+    const weeks = monthGrid(2026, 11)
+    expect(weeks).toHaveLength(6)
+    expect(weeks[0]!.slice(0, 6).every(cell => cell === null)).toBe(true)
+    expect(weeks[0]![6]).toEqual({ date: '2026-11-01', day: 1 })
+    expect(weeks[5]![0]).toEqual({ date: '2026-11-30', day: 30 })
+  })
+
+  it('marks a day with its first photo, or a dot for words only', () => {
+    const entries = [entry('2026-11-26', { photos: [{ iri: 'p1', caption: '' }] }), entry('2026-11-25')]
+    expect(dayMark(entries, '2026-11-26')).toEqual({ kind: 'photo', photo: 'p1' })
+    expect(dayMark(entries, '2026-11-25')).toEqual({ kind: 'words' })
+    expect(dayMark(entries, '2026-11-24')).toBeUndefined()
+  })
+
+  it('puts entries, events and to-dos of a day in time order', () => {
+    const events: CalendarEvent[] = [{ iri: 'e1', summary: 'Coffee with Anna', start: new Date(2026, 10, 26, 10, 0).toISOString(), attendees: [] }]
+    const todos: Todo[] = [
+      { iri: 't1', name: 'Order seed potatoes', done: false, due: new Date(2026, 10, 26).toISOString() },
+      { iri: 't2', name: 'Fix the gate', done: true, doneAt: new Date(2026, 10, 26, 7, 30).toISOString(), due: new Date(2026, 10, 20).toISOString() },
+      { iri: 't3', name: 'Another day', done: false, due: new Date(2026, 10, 27).toISOString() },
+    ]
+    const moments = dayTimeline('2026-11-26', [entry('2026-11-26', { time: '08:40' })], events, todos)
+    expect(moments.map(m => [m.kind, m.time])).toEqual([['todo', '07:30'], ['entry', '08:40'], ['event', '10:00'], ['todo', undefined]])
+  })
+
+  it('counts the month, and who was there most', () => {
+    const entries = [entry('2026-11-26', { place: 'Kouter', photos: [{ iri: 'a', caption: '' }, { iri: 'b', caption: '' }] }, [anna.iri]), entry('2026-11-20', { place: 'kouter' }, [anna.record!]), entry('2026-10-31', { place: 'Elsewhere' })]
+    expect(monthStats(entries, [anna], 2026, 11)).toEqual({ entries: 2, photos: 2, places: 1, companion: { person: anna, count: 2 } })
+  })
+
+  it('makes one place of the same name, and fits the map to the places', () => {
+    const found = places([
+      entry('2026-11-26', { place: 'Kouter', geo: { lat: 51.04, lon: 3.74 }, photos: [{ iri: 'p', caption: '' }] }),
+      entry('2026-11-02', { place: 'kouter' }),
+      entry('2026-11-10', { place: 'The dyke', geo: { lat: 51.02, lon: 3.76 } }),
+      entry('2026-11-11', { place: 'Somewhere unwritten' }),
+    ])
+    expect(found.map(p => [p.name, p.entries.length, p.since, p.photo])).toEqual([['Kouter', 2, '2026-11-02', 'p'], ['Somewhere unwritten', 1, '2026-11-11', undefined], ['The dyke', 1, '2026-11-10', undefined]])
+    const at = layout(found)
+    expect(at.size).toBe(2)
+    const kouter = at.get(found[0]!)!
+    const dyke = at.get(found[2]!)!
+    expect(kouter.y).toBeLessThan(dyke.y)
+    expect(kouter.x).toBeLessThan(dyke.x)
+    for (const point of at.values()) {
+      expect(point.x).toBeGreaterThanOrEqual(0)
+      expect(point.x).toBeLessThanOrEqual(1)
+    }
+  })
+})
+
+describe('the sky of a day', () => {
+  it('takes the weather from the entry and works the sunrise out from its position', () => {
+    const plot = entry('2026-11-26', { weather: '-2° and frost', place: 'Kouter allotments', town: 'Ghent', geo: { lat: 51.0386, lon: 3.7402 } })
+    expect(daySky('2026-11-26', [plot], undefined, 'Europe/Brussels')).toEqual({ weather: '-2° and frost', place: 'Kouter allotments', town: 'Ghent', sunrise: '08:19' })
+  })
+
+  it('says no sunrise for a day whose entries have no position, and nothing for a day without entries', () => {
+    expect(daySky('2026-11-26', [entry('2026-11-26', { weather: 'Rain', place: 'Home' })])).toEqual({ weather: 'Rain', place: 'Home' })
+    expect(daySky('2026-11-25', [entry('2026-11-26', { weather: 'Rain' })])).toEqual({})
+  })
+})
+
+describe('counted', () => {
+  it('says one entry, and two entries', () => {
+    expect(counted(1, 'entry', 'entries')).toBe('1 entry')
+    expect(counted(0, 'entry', 'entries')).toBe('0 entries')
+    expect(counted(2, 'photo', 'photos')).toBe('2 photos')
+  })
+})
+
+describe('an entry without a date (THU-674)', () => {
+  it('says "No date" where a day would go, and never throws', () => {
+    expect(isDay('')).toBe(false)
+    expect(isDay('2026-11-26')).toBe(true)
+    expect(dayLong('')).toBe('No date')
+    expect(dayLong('', false)).toBe('No date')
+    expect(dayTitle('')).toBe('No date')
+    expect(weekdayShort('')).toBe('')
+    expect(dayOfMonth('')).toBe('–')
+    expect(dayOfMonth('2026-11-26')).toBe('26')
+  })
+
+  it('has no sunrise, no calendar and no to-dos, and leaves the first day of a place to the dated entries', () => {
+    const undated = entry('', { place: 'Kouter allotments', geo: { lat: 51.0386, lon: 3.7402 } })
+    const event: CalendarEvent = { iri: 'urn:uuid:e', summary: 'Market', start: '2026-11-26T09:00:00', attendees: [] }
+    expect(daySky('', [undated], undated)).toEqual({ place: 'Kouter allotments' })
+    expect(dayTimeline('', [undated], [event], [])).toEqual([])
+    expect(places([undated, entry('2026-11-20', { place: 'Kouter allotments' })])[0]?.since).toBe('2026-11-20')
+    expect(places([undated])[0]?.since).toBe('')
+  })
+})
