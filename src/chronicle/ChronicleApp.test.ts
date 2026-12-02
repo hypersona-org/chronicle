@@ -4,6 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { SelectRoot } from 'reka-ui'
 import ChronicleApp from './ChronicleApp.vue'
 import { ENTRY, PHOTO, TODOS } from './kinds'
 import type { Painter } from './sample'
@@ -507,6 +508,26 @@ describe('Chronicle', { timeout: 15_000 }, () => {
     await app.findAll('button').find(b => b.text() === 'Try again')!.trigger('click')
     await settle()
     expect(app.text()).toContain('Your journal is empty')
+    app.unmount()
+  })
+})
+
+describe('the month and year picker (THU-796)', () => {
+  it('jumps straight to another year and month from the title, and the arrows still step a month', async () => {
+    const app = await withSample()
+    const [yearPick, monthPick] = app.findAllComponents(SelectRoot)
+    expect(app.find('[aria-label="Year, 2026"]').exists()).toBe(true)
+    yearPick!.vm.$emit('update:modelValue', '2023')
+    await settle()
+    expect(app.find('.c-month-name').text()).toBe('November')
+    expect(app.find('[aria-label="Year, 2023"]').exists()).toBe(true)
+    monthPick!.vm.$emit('update:modelValue', '3')
+    await settle()
+    expect(app.find('.c-month-name').text()).toBe('March')
+    expect(app.find('.c-day-title').text()).toContain('Wednesday 1')
+    await app.find('[aria-label="Next month"]').trigger('click')
+    await settle()
+    expect(app.find('.c-month-name').text()).toBe('April')
     app.unmount()
   })
 })
