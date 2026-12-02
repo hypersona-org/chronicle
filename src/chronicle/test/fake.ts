@@ -11,6 +11,7 @@ import personContext from '../../../shape/Person.context.jsonld?raw'
 import personSchema from '../../../shape/Person.schema.json?raw'
 import todoContext from '../../../shape/Todo.context.jsonld?raw'
 import todoSchema from '../../../shape/Todo.schema.json?raw'
+import { compatibleWith } from '@hypersona-org/sdk'
 
 /** What the server sends for a listing since the LWS drafts of 23 Nov 2026. */
 const LWS_JSON = 'application/ld+json; profile="https://www.w3.org/ns/lws/v1"'
@@ -156,7 +157,7 @@ export class FakeStorage {
     const wanted = (JSON.parse(query) as Record<string, (string | string[])[]>)[CONFORMS_TO] ?? []
     const items = [...this.resources]
       .filter(([iri, r]) => !r.container && !iri.endsWith('.meta'))
-      .filter(([iri]) => wanted.every(group => [group].flat().some(kind => this.kinds(iri).includes(kind))))
+      .filter(([iri]) => wanted.every(group => [group].flat().some(kind => this.kinds(iri).some(held => compatibleWith(kind, held)))))
       .map(([id, r]) => ({ id, type: ['DataResource'], modified: String(r.version) }))
     return new Response(JSON.stringify({ items }), { headers: { 'Content-Type': LWS_JSON, ETag: `"s${items.length}"` } })
   }
