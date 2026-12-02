@@ -119,7 +119,8 @@ function move(by: number) {
 
 <style scoped>
 .c-month-head { display: grid; grid-template-columns: auto auto 1fr auto; align-items: end; gap: 40px; margin-bottom: 22px; }
-.c-month-year { display: flex; align-items: center; gap: 6px; }
+/* Above the month name, whose 96 px line would otherwise take the clicks meant for the year and the arrows. */
+.c-month-year { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; }
 .c-step { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--c-faint); font-size: 18px; line-height: 1; }
 .c-step:hover { background: #f1e9df; color: var(--c-ink); }
 .c-pick { display: inline-flex; align-items: center; gap: 4px; margin: 0 -4px; padding: 0 4px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; line-height: inherit; cursor: pointer; }
