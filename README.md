@@ -22,7 +22,7 @@ npm run dev         # http://localhost:5183, against a local Hypersona (public/c
 - **GitHub Pages.** `npm run build` runs `vite build`, then [`scripts/site.mjs`](scripts/site.mjs), which writes `/config.json` and `/client.json`, puts the content security policy in the page as a meta tag (Pages sends no headers), and copies the page to `/legal/*` and `/404.html`. [`.github/workflows/pages.yml`](.github/workflows/pages.yml) tests, builds and deploys `main`.
 - **Offline.** Chronicle installs as a PWA (`public/manifest.webmanifest`); the data offline is the SDK sync's device copy and outbox.
 - **Shapes.** Chronicle uses the kinds Hypersona ships (`journal`, `people`, `calendar`, `todo`), so this repository publishes no shape package.
-- **Legal.** The short Folio and Chronicle terms, privacy notice and list of providers are in [`legal/`](legal/README.md) and shown at `/legal/{name}`. All drafts for legal review.
+- **Legal.** The short Folio and Chronicle terms, privacy notice and list of providers are in [`legal/`](legal/README.md) and shown at `/legal/{name}`. Published, version 1.0 of 4 December 2026.
 
 ## License
 
