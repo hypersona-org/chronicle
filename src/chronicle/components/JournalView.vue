@@ -25,7 +25,7 @@ const groups = computed(() => {
   // An entry without a date sorts first, so its group comes last, under "No date".
   return [...byMonth].map(([key, entries]) => ({ key, label: /^\d{4}-\d{2}$/u.test(key) ? `${monthName(Number(key.slice(5)))} ${key.slice(0, 4)}` : NO_DATE, entries }))
 })
-const current = computed(() => newest.value.find(e => e.iri === selected.value) ?? (props.phone ? undefined : newest.value[0]))
+const current = computed(() => newest.value.find(e => selected.value !== undefined && e.iri === props.journal.entryKey(selected.value)) ?? (props.phone ? undefined : newest.value[0]))
 
 /** This week, Monday first, for the strip above the phone's journal. */
 const week = computed(() => {

@@ -51,7 +51,7 @@ async function withSample() {
   const app = open()
   await settle()
   await app.findAll('button').find(b => b.text().includes('made-up sample'))!.trigger('click')
-  await settle()
+  await sampleStored()
   return app
 }
 
@@ -59,16 +59,29 @@ async function settle() {
   for (let i = 0; i < 20; i++) await flushPromises()
 }
 
+/**
+ * Waits until every sample entry is stored. The sample stores its people first, so an entry names them by address,
+ * and that wait is on the clock, not on a number of promise flushes.
+ */
+async function sampleStored() {
+  const stored = () => [...storage.resources.keys()].filter(iri => storage.kinds(iri).includes(ENTRY)).length
+  for (let i = 0; i < 200 && stored() < SAMPLE.length; i++) {
+    await new Promise(resolve => setTimeout(resolve, 5))
+    await settle()
+  }
+  await settle()
+}
+
 // Loading the sample journal is the heaviest step of these tests: about 0.3 s here, and once 5.9 s on a starved
-// shared runner, past Vitest's 5 s default (THU-706). Every await in them returns after a fixed number of promise
-// flushes, so a longer budget waits on the machine, never on the app.
+// shared runner, past Vitest's 5 s default (THU-706). Apart from `sampleStored`, every await in them returns after a
+// fixed number of promise flushes, so a longer budget waits on the machine, never on the app.
 describe('Chronicle', { timeout: 15_000 }, () => {
   it('starts empty and offers a made-up sample journal, which says it is made up', async () => {
     const app = open()
     await settle()
     expect(app.text()).toContain('Your journal is empty')
     await app.findAll('button').find(b => b.text().includes('made-up sample'))!.trigger('click')
-    await settle()
+    await sampleStored()
 
     const entries = [...storage.resources.keys()].filter(iri => storage.kinds(iri).includes(ENTRY))
     const photos = [...storage.resources.keys()].filter(iri => storage.kinds(iri).includes(PHOTO))
@@ -426,7 +439,7 @@ describe('Chronicle', { timeout: 15_000 }, () => {
     const app = open()
     await settle()
     await app.findAll('button').find(b => b.text().includes('made-up sample'))!.trigger('click')
-    await settle()
+    await sampleStored()
     await app.findAll('.c-nav').find(b => b.text().includes('People'))!.trigger('click')
     expect(app.text()).toContain('Anna Peeters')
     await app.findAll('.c-person-row').find(b => b.text().includes('Anna'))!.trigger('click')
@@ -442,7 +455,7 @@ describe('Chronicle', { timeout: 15_000 }, () => {
     const app = open()
     await settle()
     await app.findAll('button').find(b => b.text().includes('made-up sample'))!.trigger('click')
-    await settle()
+    await sampleStored()
     const plot = SAMPLE.filter(s => s.place === 'Kouter allotments').length
     const shelves = () => app.findAll('.c-shelf').map(b => b.text().replace(/\s+/gu, ' ').trim())
     expect(shelves()).toEqual([`Allotment ${plot}`, `Daily ${SAMPLE.length - plot}`])

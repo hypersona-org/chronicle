@@ -26,8 +26,14 @@ describe('the journal', () => {
     // On this device at once, before the server has it.
     expect(journal.state.entries.map(e => e.title)).toEqual(['Short morning at the plot'])
     await journal.flush()
-    const entry = journal.state.entries.find(e => e.iri === written.iri)!
+    const entry = journal.entry(written.iri)!
     const stored = entry.resource!
+    // Stored, the entry is named by its address on every device; the key it had before still finds it on this one.
+    expect(entry.iri).toBe(stored)
+    expect(written.iri).toMatch(/^urn:uuid:/u)
+    expect(journal.entryKey(written.iri)).toBe(stored)
+    // The person was added on this device moments before: the entry names them by their address once both are stored.
+    await journal.flush()
     const record = journal.person(anna.iri)!.record!
 
     const create = storage.sent.find(sent => sent.method === 'POST' && sent.contentType === 'text/markdown')!
@@ -37,17 +43,17 @@ describe('the journal', () => {
     expect(metadata).not.toContain('<>')
     expect(metadata).toContain(`<${stored}> <http://purl.org/dc/terms/title> "Short morning at the plot" .`)
     expect(metadata).toContain(`<${stored}> <http://purl.org/dc/terms/date> "2026-11-26"^^<http://www.w3.org/2001/XMLSchema#date> .`)
-    expect(metadata).toContain(`<${stored}> <https://schema.org/about> <${anna.iri}> .`)
+    expect(metadata).toContain(`<${stored}> <https://schema.org/about> <${record}> .`)
     expect(storage.kinds(stored)).toEqual([ENTRY])
     // A Person of the people package, written with its context, which reads the birthday as an xsd:date.
-    expect(JSON.parse(String(storage.resources.get(record)!.body))).toMatchObject({ '@context': contextOf('Person'), '@id': anna.iri, '@type': 'Person', name: 'Anna Peeters', email: ['mailto:anna@example.org'], birthday: '1990-04-02' })
+    expect(JSON.parse(String(storage.resources.get(record)!.body))).toMatchObject({ '@context': contextOf('Person'), '@id': '', '@type': 'Person', name: 'Anna Peeters', email: ['mailto:anna@example.org'], birthday: '1990-04-02' })
     expect(storage.kinds(record)).toEqual([PERSON])
 
     const again = opened(storage.fetch)
     await again.open()
-    expect(again.state.entries).toMatchObject([{ resource: stored, title: 'Short morning at the plot', day: '2026-11-26', about: [anna.iri], body: { place: 'Kouter allotments', time: '08:40' } }])
-    expect(again.state.people).toMatchObject([{ iri: anna.iri, record, name: 'Anna Peeters', givenName: 'Anna', birthday: '1990-04-02', email: ['mailto:anna@example.org'] }])
-    expect(again.person(anna.iri)?.name).toBe('Anna Peeters')
+    expect(again.state.entries).toMatchObject([{ resource: stored, title: 'Short morning at the plot', day: '2026-11-26', about: [record], body: { place: 'Kouter allotments', time: '08:40' } }])
+    expect(again.state.people).toMatchObject([{ iri: record, record, name: 'Anna Peeters', givenName: 'Anna', birthday: '1990-04-02', email: ['mailto:anna@example.org'] }])
+    expect(again.person(record)?.name).toBe('Anna Peeters')
     expect(again.person(record)?.name).toBe('Anna Peeters')
     again.close()
   })
@@ -101,7 +107,7 @@ describe('the journal', () => {
     expect(journal.state.journals.map(j => [j.title, j.count])).toEqual([['Allotment', 1], ['Daily', 1]])
     await journal.flush()
 
-    const home = storage.resources.get(journal.state.entries.find(e => e.iri === before.iri)!.resource!)!.parent!
+    const home = storage.resources.get(journal.entry(before.iri)!.resource!)!.parent!
     const plot = journal.state.entries.find(e => e.title === 'At the plot')!.resource!
     const folder = storage.resources.get(plot)!.parent!
     expect(storage.resources.get(folder)!.parent).toBe(home)

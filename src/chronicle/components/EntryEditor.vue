@@ -2,7 +2,7 @@
 import { Button } from '@/components/ui/button'
 import { backdrop } from '@/suite/scrim'
 import { Input } from '@/components/ui/input'
-import { computed, inject, nextTick, onBeforeUnmount, reactive, ref } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import type { EntryText } from '../entry-text'
 import { parseGeo } from '../entry-text'
 import type { Entry, Journal } from '../journal'
@@ -41,6 +41,11 @@ const form = reactive({
   photos: [...(props.entry?.body.photos ?? [])],
   book: props.journal.journal(props.entry?.journal ?? props.shelf ?? DAILY).key,
   newBook: '',
+})
+// A person or journal added while writing is named by its address once stored: the form follows.
+watch(() => [props.journal.state.people, props.journal.state.journals], () => {
+  form.about = form.about.map(link => props.journal.personKey(link))
+  if (form.book !== NEW) form.book = props.journal.journalKey(form.book)
 })
 const bookProblem = computed(() => form.book === NEW && form.newBook.trim() === '')
 const added = ref<(Prepared & { url: string, caption: string })[]>([])
