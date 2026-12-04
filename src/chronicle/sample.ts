@@ -89,9 +89,11 @@ export async function addSample(journal: Journal, painter: Painter = canvasPaint
   for (const draft of PEOPLE) {
     people.set(draft.name, journal.state.people.find(person => person.name === draft.name) ?? await journal.addPerson(draft))
   }
+  // An entry names a person by their address, which they have once they are stored.
+  await journal.flush()
   for (const sample of SAMPLE) {
     const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - sample.ago)
-    const about = sample.with.map(name => people.get(name)!.iri)
+    const about = sample.with.map(name => journal.personKey(people.get(name)!.iri))
     const photos = []
     for (const [index, scene] of sample.pictures.entries()) {
       const taken = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9, index * 3).toISOString()

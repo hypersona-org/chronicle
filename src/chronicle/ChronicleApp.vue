@@ -7,7 +7,7 @@ import '@fontsource-variable/literata'
 import './chronicle.css'
 import type { Client, OAuthSession } from '@hypersona-org/sdk'
 import { LwsError, bearerFetch } from '@hypersona-org/sdk'
-import { computed, inject, onBeforeUnmount, onMounted, provide, ref } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { SUITE, partHref } from '@/suite/suite'
 import CIcon from './components/CIcon.vue'
 import EntryEditor from './components/EntryEditor.vue'
@@ -91,6 +91,16 @@ const tasksUrl = computed(() => (suite ? partHref(suite.config, 'tasks', suite.p
 const sample = computed(() => state.entries.some(e => e.body.sample))
 /** The empty journal has its own Write the first entry button, so the + of every page waits until there is one. */
 const empty = computed(() => !state.loaded || Boolean(state.failed) || (state.entries.length === 0 && view.value !== 'people'))
+// Something written on this device is named by its address once the server has stored it. What is open stays open:
+// the key the app holds follows.
+watch(() => [state.entries, state.people, state.journals], () => {
+  if (entry.value !== undefined) entry.value = journal.entryKey(entry.value)
+  if (person.value !== undefined) person.value = journal.personKey(person.value)
+  if (shelf.value !== undefined) shelf.value = journal.journalKey(shelf.value)
+  const open = editing.value
+  if (open?.entry) open.entry = journal.entry(open.entry.iri) ?? open.entry
+  if (open?.shelf !== undefined) open.shelf = journal.journalKey(open.shelf)
+})
 /** The journal a new entry goes to: the one open in the Journal view, else Daily. */
 const writeShelf = computed(() => (view.value === 'journal' ? shelf.value : undefined))
 const writeLabel = computed(() => {

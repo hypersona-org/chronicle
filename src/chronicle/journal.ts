@@ -182,6 +182,7 @@ export class Journal {
   private readonly loadContext: ContextLoader
   private readonly images = new Map<string, Promise<string>>()
   private readonly options: JournalOptions
+  private relinking = false
   private entries!: Synced<EntryFile>
   private people!: Synced<StoredPerson>
   private events!: Synced<StoredEvent>
@@ -242,7 +243,33 @@ export class Journal {
 
   /** The person a link points at: the record's address or the node inside it. */
   person(link: string): Person | undefined {
-    return this.state.people.find(person => person.iri === link || person.node === link || person.record === link)
+    const now = this.personKey(link)
+    return this.state.people.find(person => person.iri === now || person.node === now || person.record === now)
+  }
+
+  /**
+   * The key an entry has now. An entry written on this device is named by its address once the server has stored it;
+   * the key it had before keeps naming it here, so what the app remembers (the open entry) is looked up through this.
+   */
+  entryKey(iri: string): string {
+    return this.entries.currentKey(iri)
+  }
+
+  /** The entry by its key, also by the key it had before it was stored. */
+  entry(iri: string | undefined): Entry | undefined {
+    if (iri === undefined) return undefined
+    const now = this.entryKey(iri)
+    return this.state.entries.find(e => e.iri === now)
+  }
+
+  /** The key a person has now, as `entryKey` for an entry. */
+  personKey(link: string): string {
+    return this.people.currentKey(link)
+  }
+
+  /** The key a journal has now, as `entryKey` for an entry. Daily stays Daily. */
+  journalKey(key: string): string {
+    return key === DAILY ? key : this.entries.currentKey(key)
   }
 
   /** A browser address for the photo's bytes, read with the app's token. Kept for as long as the page is open. */
@@ -272,9 +299,9 @@ export class Journal {
   // ----- entries and people: on this device at once, stored in the background -----
 
   createEntry(draft: Draft): Entry {
-    const row = this.entries.insert(entryFile(draft), this.into(draft.journal))
+    const row = this.entries.insert(this.file(draft), this.into(draft.journal))
     this.rebuild()
-    return this.state.entries.find(e => e.iri === row.key) ?? entryOf(row, this.folderKeys())
+    return this.entry(row.key) ?? entryOf(row, this.folderKeys(), link => this.personKey(link))
   }
 
   /**
@@ -282,12 +309,12 @@ export class Journal {
    * the old file deleted, in one write stored in order: a copy refused for good keeps the entry where it was.
    */
   updateEntry(entry: Entry, draft: Draft): Entry {
-    const file = entryFile(draft)
+    const file = this.file(draft)
     const journal = this.journalOf(draft.journal ?? entry.journal)
-    if (journal === entry.journal) {
+    if (journal === this.journalKey(entry.journal)) {
       this.entries.update(entry.iri, { body: file.body, title: file.title, day: file.day, about: file.about })
       this.rebuild()
-      return this.state.entries.find(e => e.iri === entry.iri) ?? { ...entry, ...draft, journal }
+      return this.entry(entry.iri) ?? { ...entry, ...draft, journal }
     }
     let moved = entry.iri
     this.entries.batch(() => {
@@ -295,7 +322,7 @@ export class Journal {
       this.removeEntry(entry)
     })
     this.rebuild()
-    return this.state.entries.find(e => e.iri === moved) ?? { ...entry, ...draft, iri: moved, journal }
+    return this.entry(moved) ?? { ...entry, ...draft, iri: moved, journal }
   }
 
   removeEntry(entry: Entry): void {
@@ -317,11 +344,18 @@ export class Journal {
 
   /** The journal by its key; Daily for a key no journal has, such as one deleted elsewhere. */
   journal(key: string | undefined): JournalFolder {
-    return this.state.journals.find(j => j.key === key) ?? this.state.journals.find(j => j.key === DAILY) ?? { key: DAILY, title: DAILY_TITLE, colour: DAILY_COLOUR, count: 0 }
+    const now = key === undefined ? undefined : this.journalKey(key)
+    return this.state.journals.find(j => j.key === now) ?? this.state.journals.find(j => j.key === DAILY) ?? { key: DAILY, title: DAILY_TITLE, colour: DAILY_COLOUR, count: 0 }
   }
 
   private journalOf(key: string): string {
-    return key === DAILY || this.folderKeys().has(key) ? key : DAILY
+    const now = this.journalKey(key)
+    return now === DAILY || this.folderKeys().has(now) ? now : DAILY
+  }
+
+  /** The entry as a file, with each person named by the key they have now: their address once they are stored. */
+  private file(draft: Draft): EntryFile {
+    return entryFile({ ...draft, about: draft.about.map(link => this.personKey(link)) })
   }
 
   private into(journal: string | undefined): { folder?: string } {
@@ -388,7 +422,9 @@ export class Journal {
   private rebuild(): void {
     const folders = this.entries.folders.toArray as Folder[]
     const keys = new Set(folders.map(folder => folder.key))
-    this.state.entries = (this.entries.rows.toArray as Row<EntryFile>[]).map(row => entryOf(row, keys)).sort(byDayThenTime)
+    const rows = this.entries.rows.toArray as Row<EntryFile>[]
+    this.state.entries = rows.map(row => entryOf(row, keys, link => this.personKey(link))).sort(byDayThenTime)
+    this.relink(rows)
     const counts = new Map<string, number>()
     this.state.entries.forEach(entry => counts.set(entry.journal, (counts.get(entry.journal) ?? 0) + 1))
     this.state.journals = [
@@ -405,6 +441,28 @@ export class Journal {
     this.state.people = (this.people.rows.toArray as Row<StoredPerson>[]).map(personOf).sort((a, b) => a.name.localeCompare(b.name))
     this.state.events = (this.events.rows.toArray as Row<StoredEvent>[]).map(eventOf).sort((a, b) => a.start.localeCompare(b.start))
     this.state.todos = (this.todos.rows.toArray as Row<StoredTodo>[]).filter(row => row.data.stepOf === undefined).map(todoOf)
+  }
+
+  /**
+   * An entry written about a person this device had not stored yet names them by the key they had then, which no
+   * other device knows. Once both are stored, the entry is written again with the person's address.
+   */
+  private relink(rows: Row<EntryFile>[]): void {
+    if (this.relinking) return
+    this.relinking = true
+    try {
+      for (const row of rows) {
+        const about = row.data.about ?? []
+        const now = about.map(link => this.personKey(link))
+        const settled = now.every(link => !link.startsWith('urn:uuid:'))
+        if (row.resource !== undefined && settled && this.entries.status(row.key) === 'synced' && now.some((link, at) => link !== about[at])) {
+          this.entries.update(row.key, { about: now })
+        }
+      }
+    }
+    finally {
+      this.relinking = false
+    }
   }
 
   // ----- photos: images, read and written straight from the service -----
@@ -460,7 +518,7 @@ export class Journal {
     const location = response.headers.get('Location')
     if (location === null) throw new LwsError({ status: response.status, detail: 'The server named no address for the photo' })
     const iri = new URL(location, container).href
-    const photo: Photo = { iri, about: details.about ?? [], ...(details.caption ? { caption: details.caption } : {}), ...(details.taken ? { taken: details.taken } : {}) }
+    const photo: Photo = { iri, about: (details.about ?? []).map(link => this.personKey(link)), ...(details.caption ? { caption: details.caption } : {}), ...(details.taken ? { taken: details.taken } : {}) }
     const triples: Triple[] = []
     if (photo.caption) triples.push(fact(iri, `${S}caption`, lit(photo.caption)))
     if (photo.taken) triples.push(fact(iri, `${S}dateCreated`, lit(photo.taken, `${XSD}dateTime`)))
@@ -499,14 +557,14 @@ function entryFile(draft: Draft): EntryFile {
   }
 }
 
-function entryOf(row: Row<EntryFile>, folders: Set<string>): Entry {
+function entryOf(row: Row<EntryFile>, folders: Set<string>, person: (link: string) => string): Entry {
   return {
     iri: row.key,
     journal: !row.elsewhere && row.folder !== undefined && folders.has(row.folder) ? row.folder : DAILY,
     ...(row.resource === undefined ? {} : { resource: row.resource }),
     title: row.data.title ?? '',
     day: (row.data.day ?? '').slice(0, 10),
-    about: row.data.about ?? [],
+    about: (row.data.about ?? []).map(person),
     body: parseEntry(row.data.body),
   }
 }

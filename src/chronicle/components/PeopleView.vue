@@ -18,7 +18,7 @@ const name = ref('')
 const busy = ref(false)
 const message = ref<string>()
 const people = computed(() => props.journal.state.people)
-const person = computed(() => people.value.find(p => p.iri === selected.value))
+const person = computed(() => people.value.find(p => selected.value !== undefined && p.iri === props.journal.personKey(selected.value)))
 
 function entriesWith(who: Person) {
   return props.journal.state.entries.filter(e => e.about.some(link => props.journal.person(link)?.iri === who.iri)).reverse()
