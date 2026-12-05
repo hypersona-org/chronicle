@@ -29,6 +29,7 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
           :aria-label="cell.date"
           @click="emit('select', cell.date)"
         >
+          <!-- eslint-disable-next-line vue/valid-v-for -- a one-item list binds `mark`; the cell, not the mark, is the key -->
           <template v-for="mark in [dayMark(journal.state.entries, cell.date)]" :key="cell.date">
             <PhotoImg v-if="mark?.kind === 'photo'" :journal="journal" :iri="mark.photo" class="c-day-photo" />
             <span class="c-day-number">{{ cell.day }}</span>
