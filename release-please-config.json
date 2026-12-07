@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "05b65daab0820f013c838d3bd6ed769bcbc5b59a",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "chronicle",
+      "include-component-in-tag": false,
+      "changelog-path": "CHANGELOG.md"
+    }
+  }
+}
