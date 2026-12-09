@@ -13,6 +13,7 @@ npm ci
 npm run lint        # ESLint (typescript-eslint, eslint-plugin-vue)
 npm run typecheck   # vue-tsc
 npm test            # unit tests (Vitest)
+npm run coverage    # unit tests with coverage in coverage/lcov.info
 npm run e2e         # phone checks in a browser (Playwright; npx playwright install chromium once)
 npm run dev         # http://localhost:5183, against a local Hypersona (public/config.json)
 ```
@@ -23,6 +24,7 @@ npm run dev         # http://localhost:5183, against a local Hypersona (public/c
 - **Its own client ID document.** Chronicle's client id is `https://chronicle.hypersona.org/client.json`, served from this site.
 - **Map, places and weather.** The street map is MapLibre on OpenFreeMap's Positron style, place search is komoot's Photon, and the weather is Open-Meteo. Each is set at build time (`CHRONICLE_MAP_STYLE`, `CHRONICLE_GEOCODER`, `CHRONICLE_WEATHER`, `CHRONICLE_WEATHER_ARCHIVE`); empty turns it off. Their hosts are the only addresses besides Hypersona the page may fetch from.
 - **GitHub Pages.** `npm run build` runs `vite build`, then [`scripts/site.mjs`](scripts/site.mjs), which writes `/config.json` and `/client.json`, puts the content security policy in the page as a meta tag (Pages sends no headers), and copies the page to `/legal/*` and `/404.html`. [`.github/workflows/pages.yml`](.github/workflows/pages.yml) tests and builds every pull request and deploys each release; see [Releases](#releases).
+- **SonarQube Cloud.** `.github/workflows/sonar.yml` runs SonarQube Cloud on every pull request and every push to `main` (project `hypersona-org_chronicle`, settings in `sonar-project.properties`), with the coverage of `npm run coverage`. It needs no token in the repository: it signs in with the workflow's own GitHub identity (secretless analysis).
 - **Offline.** Chronicle installs as a PWA (`public/manifest.webmanifest`); the data offline is the SDK sync's device copy and outbox.
 - **Shapes.** Chronicle uses the kinds Hypersona ships (`journal`, `people`, `calendar`, `todo`), so this repository publishes no shape package.
 - **Legal.** The short Folio and Chronicle terms, privacy notice and list of providers are in [`legal/`](legal/README.md) and shown at `/legal/{name}`. Published, version 1.0 of 4 December 2026.
