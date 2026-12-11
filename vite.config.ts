@@ -69,7 +69,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['lcov', 'text-summary'],
       reportsDirectory: './coverage',
-      include: ['src/**/*.{ts,vue}'],
+      include: ['src/**/*.{ts,vue}', 'scripts/**/*.mjs'],
       exclude: ['src/**/*.test.ts', 'src/generated/**', 'src/test/**', 'src/**/test/**'],
     },
   },

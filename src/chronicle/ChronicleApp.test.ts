@@ -111,6 +111,20 @@ describe('Chronicle', { timeout: 15_000 }, () => {
     app.unmount()
   })
 
+  it('lists the days of the month with entries in the Timeline, newest first', async () => {
+    const app = await withSample()
+    await app.find('.c-tabbar').findAll('button').find(b => b.text() === 'Month')!.trigger('click')
+    const timeline = app.findAll('[role="tab"]').find(t => t.text() === 'Timeline')!
+    await timeline.trigger('mousedown', { button: 0 })
+    await timeline.trigger('click')
+    await settle()
+    const titles = app.findAll('.c-month-timeline .c-day-title').map(t => t.text())
+    expect(titles.length).toBeGreaterThan(1)
+    const days = titles.map(t => Number(/\d+/.exec(t)?.[0]))
+    expect(days).toEqual([...days].sort((a, b) => b - a))
+    app.unmount()
+  })
+
   it('offers one + on every page once there is an entry, and starts the entry on the day picked in Month', async () => {
     const app = await withSample()
     const tabs = app.find('.c-tabbar')
