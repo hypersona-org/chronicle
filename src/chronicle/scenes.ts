@@ -51,7 +51,7 @@ export function sceneSvg(scene: Scene): string {
   const body = drawn.map(shape => {
     if (shape.kind === 'rect') return `<rect x="${shape.x * 120}" y="${shape.y * 90}" width="${shape.w * 120}" height="${shape.h * 90}" fill="${shape.fill}"/>`
     const rx = shape.kind === 'circle' ? (shape.w * 90) / 2 : (shape.w * 120) / 2
-    const ry = shape.kind === 'circle' ? (shape.h * 90) / 2 : (shape.h * 90) / 2
+    const ry = (shape.h * 90) / 2
     return `<ellipse cx="${shape.x * 120}" cy="${shape.y * 90}" rx="${rx}" ry="${ry}" fill="${shape.fill}"/>`
   }).join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice"><rect width="120" height="90" fill="${sky}"/>${body}</svg>`
