@@ -72,7 +72,7 @@ export function services(env) {
   const forecast = setting(env, 'CHRONICLE_WEATHER', 'https://api.open-meteo.com', ORIGIN, 'an https origin, like https://api.open-meteo.com')
   const archive = forecast === undefined ? undefined : setting(env, 'CHRONICLE_WEATHER_ARCHIVE', 'https://archive-api.open-meteo.com', ORIGIN, 'an https origin, like https://archive-api.open-meteo.com')
   const weather = forecast === undefined ? undefined : { forecast: originOf(forecast), ...(archive === undefined ? {} : { archive: originOf(archive) }) }
-  const origins = [...new Set([map, geocoder, weather?.forecast, weather?.archive].filter(Boolean).map(originOf))].sort()
+  const origins = [...new Set([map, geocoder, weather?.forecast, weather?.archive].filter(Boolean).map(originOf))].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
   return { map, geocoder, weather, origins }
 }
 

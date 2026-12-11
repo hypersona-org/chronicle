@@ -31,7 +31,7 @@ const sky = computed(() => {
 const days = computed(() => {
   const all = new Set<string>()
   state.value.entries.forEach(entry => inMonth(entry.day, year.value, month.value) && all.add(entry.day))
-  return [...all].sort().reverse().map(date => ({ date, moments: dayTimeline(date, state.value.entries, state.value.events, state.value.todos) }))
+  return [...all].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).reverse().map(date => ({ date, moments: dayTimeline(date, state.value.entries, state.value.events, state.value.todos) }))
 })
 
 /** The years and months the title offers to jump to, with how many entries each holds. */

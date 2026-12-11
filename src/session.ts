@@ -2,6 +2,7 @@ import type { Client, SessionStore } from '@hypersona-org/sdk'
 import { OAuthError, OAuthSession, createClient } from '@hypersona-org/sdk'
 import type { PartId } from './suite/parts'
 import { chronicleRequest, isPartId } from './suite/parts'
+import { withoutTrailing } from './text'
 
 /** What the page is told about where it runs. Served as `/config.json`, written by the build (scripts/site.mjs). */
 export interface Config {
@@ -42,13 +43,13 @@ export async function loadConfig(fetchImpl: typeof fetch = (...args) => fetch(..
   const part = 'chronicle'
   const parts: Partial<Record<PartId, string>> = {}
   for (const [id, url] of Object.entries(config.parts ?? {})) {
-    if (isPartId(id) && typeof url === 'string' && /^https?:\/\//.test(url)) parts[id] = url.replace(/\/+$/, '')
+    if (isPartId(id) && typeof url === 'string' && /^https?:\/\//.test(url)) parts[id] = withoutTrailing(url, '/')
   }
   const map = typeof config.map === 'string' && /^https:\/\/[^/\s]+\/\S*$/.test(config.map) ? config.map : undefined
   const geocoder = typeof config.geocoder === 'string' && /^https:\/\/[^/\s]+(\/\S*)?$/.test(config.geocoder) ? config.geocoder : undefined
   const weather = weatherOf(config.weather)
   return {
-    issuer: config.issuer.replace(/\/+$/, ''),
+    issuer: withoutTrailing(config.issuer, '/'),
     ...(clientId === undefined ? {} : { clientId }),
     part,
     parts,
