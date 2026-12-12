@@ -7,7 +7,9 @@ import PhotoImg from './PhotoImg.vue'
 const props = defineProps<{ journal: Journal, year: number, month: number, selected: string, today: string }>()
 const emit = defineEmits<{ select: [day: string] }>()
 
-const weeks = computed(() => monthGrid(props.year, props.month))
+// Each day carries its mark (a photo or a dot for words), read once per cell.
+const weeks = computed(() => monthGrid(props.year, props.month)
+  .map(week => week.map(cell => (cell === null ? null : { ...cell, mark: dayMark(props.journal.state.entries, cell.date) }))))
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 </script>
 
@@ -24,17 +26,14 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
           type="button"
           role="gridcell"
           class="c-day"
-          :class="{ 'is-photo': dayMark(journal.state.entries, cell.date)?.kind === 'photo', 'is-future': cell.date > today }"
+          :class="{ 'is-photo': cell.mark?.kind === 'photo', 'is-future': cell.date > today }"
           :aria-selected="cell.date === selected"
           :aria-label="cell.date"
           @click="emit('select', cell.date)"
         >
-          <!-- eslint-disable-next-line vue/valid-v-for -- a one-item list binds `mark`; the cell, not the mark, is the key -->
-          <template v-for="mark in [dayMark(journal.state.entries, cell.date)]" :key="cell.date">
-            <PhotoImg v-if="mark?.kind === 'photo'" :journal="journal" :iri="mark.photo" class="c-day-photo" />
-            <span class="c-day-number">{{ cell.day }}</span>
-            <span v-if="mark?.kind === 'words'" class="c-day-dot" aria-hidden="true" />
-          </template>
+          <PhotoImg v-if="cell.mark?.kind === 'photo'" :journal="journal" :iri="cell.mark.photo" class="c-day-photo" />
+          <span class="c-day-number">{{ cell.day }}</span>
+          <span v-if="cell.mark?.kind === 'words'" class="c-day-dot" aria-hidden="true" />
         </button>
       </template>
     </div>
