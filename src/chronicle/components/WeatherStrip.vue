@@ -125,7 +125,7 @@ function done() {
 <template>
   <div class="c-field c-weather-field">
     <template v-if="view === 'write'">
-      <label :for="`c-weather-input`">Weather</label>
+      <label for="c-weather-input">Weather</label>
       <input
         id="c-weather-input"
         ref="input"

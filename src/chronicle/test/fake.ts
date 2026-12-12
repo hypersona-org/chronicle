@@ -144,7 +144,9 @@ export class FakeStorage {
       this.resources.set(`${iri}.meta`, { container: false, body: '', mediaType: 'text/turtle', version: 1, conformsTo: [] })
       return new Response(null, { status: 201, headers: { Location: iri } })
     }
-    const conformsTo = [...link.matchAll(/<([^>]+)>; rel="http:\/\/purl.org\/dc\/terms\/conformsTo"/gu)].map(m => m[1]!)
+    const conformsTo = link.split(',').map(part => part.trim())
+      .filter(part => part.startsWith('<') && part.endsWith('>; rel="http://purl.org/dc/terms/conformsTo"'))
+      .map(part => part.slice(1, part.indexOf('>')))
     const iri = this.put(body ?? '', headers.get('Content-Type') ?? 'application/octet-stream', conformsTo, container)
     return new Response(null, { status: 201, headers: { Location: iri, ETag: '"1"' } })
   }

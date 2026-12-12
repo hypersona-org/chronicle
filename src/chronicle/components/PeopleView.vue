@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { cn } from 'cn'
 import { Input } from '@/components/ui/input'
 import { computed, ref } from 'vue'
 import type { Journal, Person } from '../journal'
@@ -78,7 +79,7 @@ const card = computed(() => (person.value ? `data:text/vcard;charset=utf-8,${enc
         <Input v-model="name" class="c-field-input" aria-label="Name" placeholder="Name" autocomplete="off"/>
         <Button type="submit" variant="default" size="lg" class="c-btn rounded-full" :disabled="busy">Add</Button>
       </form>
-      <Button as="label" variant="ghost" size="lg" class="c-btn rounded-full c-import"><CIcon name="upload" :size="15" /> Import a .vcf file<input type="file" accept=".vcf,text/vcard" hidden @change="importCards"></Button>
+      <label for="c-import-vcf" :class="cn(buttonVariants({ variant: 'ghost', size: 'lg' }), 'c-btn rounded-full c-import')"><CIcon name="upload" :size="15" /> Import a .vcf file<input id="c-import-vcf" type="file" accept=".vcf,text/vcard" hidden @change="importCards"></label>
       <p v-if="message" class="c-muted c-small" role="status">{{ message }}</p>
       <button v-for="who in people" :key="who.iri" type="button" class="c-person-row" :aria-current="who.iri === selected ? 'true' : undefined" @click="selected = who.iri">
         <PersonChip :name="who.name" />
