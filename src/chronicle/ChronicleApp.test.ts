@@ -3,7 +3,7 @@ import { createClient } from '@hypersona-org/sdk'
 import { flushPromises, mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SelectRoot } from 'reka-ui'
 import ChronicleApp from './ChronicleApp.vue'
 import { ENTRY, PHOTO, TODOS } from './kinds'
@@ -139,6 +139,27 @@ describe('Chronicle', { timeout: 15_000 }, () => {
     // The + steps aside while the editor is open.
     expect(app.find('.c-fab').exists()).toBe(false)
     app.unmount()
+  })
+
+  it('opens an entry at its top on a phone, and goes back to where the list was', async () => {
+    const before = Object.getOwnPropertyDescriptor(window, 'matchMedia')
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: (query: string) => ({ matches: query.includes('760px'), media: query, addEventListener: () => undefined, removeEventListener: () => undefined }) })
+    const scrolled = vi.spyOn(window, 'scrollTo')
+    const app = await withSample()
+    await app.find('.c-tabbar').findAll('button').find(b => b.text() === 'Journal')!.trigger('click')
+    const at = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(900)
+    await app.find('.c-jcard button').trigger('click')
+    await settle()
+    expect(scrolled).toHaveBeenLastCalledWith(0, 0)
+    at.mockReturnValue(0)
+    await app.findAll('button').find(b => b.text() === 'Back')!.trigger('click')
+    await settle()
+    expect(scrolled).toHaveBeenLastCalledWith(0, 900)
+    app.unmount()
+    at.mockRestore()
+    scrolled.mockRestore()
+    if (before) Object.defineProperty(window, 'matchMedia', before)
+    else Reflect.deleteProperty(window, 'matchMedia')
   })
 
   it('has no + on the empty journal, which has its own button', async () => {

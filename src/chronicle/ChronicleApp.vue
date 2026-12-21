@@ -8,7 +8,7 @@ import './chronicle.css'
 import type { Client, OAuthSession } from '@hypersona-org/sdk'
 import { LwsError, bearerFetch } from '@hypersona-org/sdk'
 import { useOnline } from '@vueuse/core'
-import { computed, inject, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { SUITE, partHref } from '@/suite/suite'
 import CIcon from './components/CIcon.vue'
 import EntryEditor from './components/EntryEditor.vue'
@@ -155,6 +155,20 @@ onBeforeUnmount(() => {
   media?.removeEventListener('change', follow)
   window.removeEventListener('keydown', shortcut)
   journal.close()
+})
+
+// Every page opens at its top. On a phone the list and an open entry share one page, so Back returns to where the list was.
+let listAt = 0
+watch([view, entry], ([nowView, now], [wasView, was]) => {
+  if (nowView !== wasView) {
+    listAt = 0
+    void nextTick(() => window.scrollTo(0, 0))
+  }
+  else if (phone.value && nowView === 'journal' && (now === undefined) !== (was === undefined)) {
+    if (now !== undefined) listAt = window.scrollY
+    const top = now === undefined ? listAt : 0
+    void nextTick(() => window.scrollTo(0, top))
+  }
 })
 
 function open(iri: string) {

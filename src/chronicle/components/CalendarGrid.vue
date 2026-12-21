@@ -52,14 +52,15 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 .c-day:hover { background: #f6efe6; }
 .c-day-photo { position: absolute; inset: 0; }
 .c-day-number { position: absolute; z-index: 2; top: 6px; left: 8px; font-size: 14px; font-weight: 500; color: var(--c-ink); }
-.c-day.is-photo .c-day-number { color: #fff; font-weight: 600; text-shadow: 0 1px 2px rgb(0 0 0 / 30%); }
+/* On a photo the number has its own light ground, so it reads on any picture. */
+.c-day.is-photo .c-day-number { top: 4px; left: 4px; min-width: 22px; padding: 0 5px; border-radius: 7px; background: rgb(255 255 255 / 90%); font-size: 12px; font-weight: 600; line-height: 18px; text-align: center; }
 .c-day.is-future .c-day-number { color: var(--c-faint); }
 .c-day-dot { position: absolute; top: 32px; left: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--c-accent); }
 .c-day[aria-selected='true']::after { content: ''; position: absolute; inset: 0; z-index: 1; border: 3px solid var(--c-accent); border-radius: inherit; }
 .c-day[aria-selected='true']:not(.is-photo) { background: var(--c-accent-soft); }
 .c-legend { display: flex; gap: 16px; margin-top: 12px; font-size: 12px; color: var(--c-muted); }
 .c-legend > span { display: inline-flex; align-items: center; gap: 6px; }
-.c-legend-photo { width: 14px; height: 12px; border-radius: 3px; background: #93af74; }
+.c-legend-photo { width: 14px; height: 12px; border-radius: 3px; background: radial-gradient(ellipse 12px 7px at 4px 12px, #93af74 97%, transparent), #bcd5e5; }
 .c-legend-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-accent); }
 
 @media (max-width: 760px) {
@@ -67,7 +68,7 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
   .c-week { gap: 4px; }
   .c-day { height: 48px; border-radius: 12px; }
   .c-day-number { top: 50%; left: 0; right: 0; transform: translateY(-50%); text-align: center; }
-  .c-day.is-photo .c-day-number { top: 6px; left: 7px; right: auto; transform: none; font-size: 12px; }
+  .c-day.is-photo .c-day-number { right: auto; transform: none; }
   .c-day-dot { top: 36px; }
   .c-legend { display: none; }
 }

@@ -166,7 +166,7 @@ export function places(entries: Entry[]): Place[] {
  * Where each place with a position sits on the drawn map, as fractions of its width and height. The map is fitted to
  * the places, so it says where they are from each other, not on a street map.
  */
-export function layout(placed: Place[], margin = 0.16, gap = 0.16): Map<Place, { x: number, y: number }> {
+export function layout(placed: Place[], margin = 0.16, gap = 0.24): Map<Place, { x: number, y: number }> {
   const withGeo = placed.filter(place => place.geo)
   const result = new Map<Place, { x: number, y: number }>()
   if (withGeo.length === 0) return result

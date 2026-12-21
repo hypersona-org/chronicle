@@ -43,7 +43,8 @@ function size(place: Place): number {
 
 function style(place: Place) {
   const at = positions.value.get(place)!
-  return { left: `${at.x * 100}%`, top: `${at.y * 100}%` }
+  // Room at the top for the map's own label, and at the bottom for the name under the last pin.
+  return { left: `${at.x * 100}%`, top: `calc(56px + (100% - 112px) * ${at.y})` }
 }
 </script>
 
