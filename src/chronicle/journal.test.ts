@@ -1,5 +1,5 @@
 import { createClient } from '@hypersona-org/sdk'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ENTRY, EVENT, PERSON, PHOTO, TODOS } from './kinds'
 import { DAILY, Journal } from './journal'
 import { BASE, FakeStorage, PERSONA, contextOf } from './test/fake'
@@ -154,6 +154,38 @@ describe('the journal', () => {
     await journal.refresh()
     expect(journal.state.entries.map(e => [e.resource, e.title, e.body.text])).toEqual([[elsewhere, '', 'Written by another journal app.']])
     expect(journal.state.people.map(p => p.name)).toEqual(['Ruben Claes'])
+  })
+
+  it('opens from this device without a network, and reads the photos once it is back', async () => {
+    const sync = testSync()
+    let offline = false
+    const reach: typeof fetch = async (input, init) => {
+      if (offline) throw new TypeError('Failed to fetch')
+      return storage.fetch(input, init)
+    }
+    const start = () => new Journal(createClient({ base: BASE, persona: PERSONA, fetch: reach }), { fetch: reach, sync })
+    const first = start()
+    await first.open()
+    first.createEntry({ title: 'Kept here', day: '2026-11-26', about: [], body: { text: 'Frost.', photos: [] } })
+    await first.addPhoto(new Blob([new Uint8Array([0xff, 0xd8])], { type: 'image/jpeg' }), { caption: 'The beds', about: [] })
+    await first.flush()
+    // The copy on this device is written a moment after the change.
+    await new Promise(resolve => setTimeout(resolve, 400))
+    first.close()
+
+    offline = true
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    const again = start()
+    await again.open()
+    expect(again.state.failed).toBeUndefined()
+    expect(again.state.entries.map(entry => entry.title)).toEqual(['Kept here'])
+    expect(Object.keys(again.state.photos)).toHaveLength(0)
+
+    offline = false
+    online.mockRestore()
+    window.dispatchEvent(new Event('online'))
+    await vi.waitFor(() => expect(Object.keys(again.state.photos)).toHaveLength(1))
+    again.close()
   })
 
   it('says what failed when the journal cannot be read', async () => {

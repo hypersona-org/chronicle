@@ -222,7 +222,7 @@ export class Journal {
       this.start()
     }
     try {
-      await Promise.all([...this.own().map(synced => synced.ready), ...this.borrowed().map(synced => optional(synced.ready)), this.readPhotos()])
+      await Promise.all([...this.own().map(synced => synced.ready), ...this.borrowed().map(synced => optional(synced.ready)), this.readPhotosOnline()])
       this.rebuild()
       this.state.failed = undefined
     }
@@ -466,6 +466,22 @@ export class Journal {
   }
 
   // ----- photos: images, read and written straight from the service -----
+
+  /**
+   * The photos are listed by the service and not kept on this device. Without a network the journal opens from this
+   * device all the same, and the photos follow once the network is back. An answer from the service still counts.
+   */
+  private async readPhotosOnline(): Promise<void> {
+    try {
+      await this.readPhotos()
+    }
+    catch (error) {
+      if (error instanceof LwsError || typeof navigator === 'undefined' || navigator.onLine !== false) throw error
+      const again = () => void this.readPhotos().catch((failure: unknown) => console.warn('Chronicle could not read the photos', failure))
+      window.addEventListener('online', again, { once: true })
+      this.stops.push(() => window.removeEventListener('online', again))
+    }
+  }
 
   private async readPhotos(): Promise<void> {
     if (this.search === undefined || this.root === undefined) {
