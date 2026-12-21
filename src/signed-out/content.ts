@@ -31,7 +31,7 @@ export const SIGNED_OUT: { chronicle: SignedOutCopy } = {
       { kind: 'People', actions: 'See, add and change', on: true },
       { kind: 'Calendar and to-dos', actions: 'See only', on: true },
     ],
-    note: 'Thursday 26 November · 1 entry · 2 to-dos',
+    note: 'Monday 21 December · 1 entry · 2 to-dos',
     steps: [
       connect('Chronicle'),
       ['Choose what it sees', 'Hypersona shows what Chronicle asks for: your journal and people, and to see your calendar and to-dos. You say yes or no.'],
