@@ -50,7 +50,7 @@ function open(extra: { geocoder?: string, geocoderFetch?: typeof fetch, weather?
 async function withSample() {
   const app = open()
   await settle()
-  await app.findAll('button').find(b => b.text().includes('made-up sample'))!.trigger('click')
+  await app.findAll('button').find(b => b.text().includes('sample journal'))!.trigger('click')
   await sampleStored()
   return app
 }
@@ -80,14 +80,14 @@ describe('Chronicle', { timeout: 15_000 }, () => {
     const app = open()
     await settle()
     expect(app.text()).toContain('Your journal is empty')
-    await app.findAll('button').find(b => b.text().includes('made-up sample'))!.trigger('click')
+    await app.findAll('button').find(b => b.text().includes('sample journal'))!.trigger('click')
     await sampleStored()
 
     const entries = [...storage.resources.keys()].filter(iri => storage.kinds(iri).includes(ENTRY))
     const photos = [...storage.resources.keys()].filter(iri => storage.kinds(iri).includes(PHOTO))
     expect(entries).toHaveLength(SAMPLE.length)
     expect(photos).toHaveLength(SAMPLE.reduce((sum, s) => sum + s.pictures.length, 0))
-    expect(app.text()).toContain('A made-up sample journal')
+    expect(app.text()).toContain('This is a sample journal')
     // The month view of today: the sample's first entry, at its time, with the place and the person.
     expect(app.find('.c-month-name').text()).toBe('November')
     expect(app.text()).toContain('Thursday 26')
@@ -452,7 +452,7 @@ describe('Chronicle', { timeout: 15_000 }, () => {
   it('shows the people and the places of the journal', async () => {
     const app = open()
     await settle()
-    await app.findAll('button').find(b => b.text().includes('made-up sample'))!.trigger('click')
+    await app.findAll('button').find(b => b.text().includes('sample journal'))!.trigger('click')
     await sampleStored()
     await app.findAll('.c-nav').find(b => b.text().includes('People'))!.trigger('click')
     expect(app.text()).toContain('Anna Peeters')
@@ -461,14 +461,14 @@ describe('Chronicle', { timeout: 15_000 }, () => {
     expect(app.find('.c-person-card').attributes('href')).toMatch(/^data:text\/vcard/)
     await app.findAll('.c-nav').find(b => b.text().includes('Places'))!.trigger('click')
     expect(app.find('.c-place-name').text()).toBe('Kouter allotments')
-    expect(app.text()).toContain('Chronicle never tracks where you go')
+    expect(app.text()).toContain('Places come from what you write in your entries')
     app.unmount()
   })
 
   it('lists the journals in the sidebar, shows one journal, and gives each day its sunrise', async () => {
     const app = open()
     await settle()
-    await app.findAll('button').find(b => b.text().includes('made-up sample'))!.trigger('click')
+    await app.findAll('button').find(b => b.text().includes('sample journal'))!.trigger('click')
     await sampleStored()
     const plot = SAMPLE.filter(s => s.place === 'Kouter allotments').length
     const shelves = () => app.findAll('.c-shelf').map(b => b.text().replace(/\s+/gu, ' ').trim())
@@ -555,6 +555,49 @@ describe('the month and year picker (THU-796)', () => {
     await app.find('[aria-label="Next month"]').trigger('click')
     await settle()
     expect(app.find('.c-month-name').text()).toBe('April')
+    app.unmount()
+  })
+
+  it('brings a deleted entry back with Undo', async () => {
+    const app = await withSample()
+    const entries = () => app.get('.c-sidebar .c-nav .c-count').text()
+    const before = entries()
+    await app.findAll('.c-sidebar .c-nav')[0]!.trigger('click')
+    const title = app.get('.c-entry-title').text()
+    await app.findAll('.c-entry button').find(b => b.text() === 'Edit')!.trigger('click')
+    await app.get('.c-editor-delete').trigger('click')
+    await settle()
+    expect(entries()).toBe(String(Number(before) - 1))
+    expect(app.get('.c-toast').text()).toContain(title)
+    await app.get('.c-toast button').trigger('click')
+    await settle()
+    expect(entries()).toBe(before)
+    expect(app.get('.c-entry-title').text()).toBe(title)
+    expect(app.find('.c-toast').exists()).toBe(false)
+    app.unmount()
+  })
+
+  it('asks before Esc throws away what was written, and closes an untouched entry at once', async () => {
+    const app = open()
+    await settle()
+    const start = () => app.findAll('button').find(b => b.text().includes('Write the first entry'))!.trigger('click')
+    const escape = async () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+      await settle()
+    }
+    await start()
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Title')
+    await escape()
+    expect(app.find('.c-editor').exists()).toBe(false)
+    await start()
+    await app.get('.c-editor textarea').setValue('Leek soup')
+    await escape()
+    expect(app.get('.c-editor-foot').text()).toContain('Discard this entry?')
+    await app.findAll('.c-editor-foot button').find(b => b.text() === 'Keep writing')!.trigger('click')
+    expect((app.get('.c-editor textarea').element as HTMLTextAreaElement).value).toBe('Leek soup')
+    await escape()
+    await app.findAll('.c-editor-foot button').find(b => b.text() === 'Discard')!.trigger('click')
+    expect(app.find('.c-editor').exists()).toBe(false)
     app.unmount()
   })
 })

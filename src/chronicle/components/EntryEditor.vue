@@ -2,7 +2,7 @@
 import { Button } from '@/components/ui/button'
 import { backdrop } from '@/suite/scrim'
 import { Input } from '@/components/ui/input'
-import { computed, inject, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import type { EntryText } from '../entry-text'
 import { parseGeo } from '../entry-text'
 import type { Entry, Journal } from '../journal'
@@ -24,7 +24,7 @@ const props = defineProps<{ journal: Journal, entry?: Entry, shelf?: string, tod
 /** The journal picker's value for "a new journal". */
 const NEW = 'new'
 const emit = defineEmits<{ saved: [entry: Entry], removed: [], close: [] }>()
-const scrim = backdrop(() => emit('close'))
+const scrim = backdrop(() => leave())
 
 const now = new Date()
 const form = reactive({
@@ -46,6 +46,43 @@ const form = reactive({
 watch(() => [props.journal.state.people, props.journal.state.journals], () => {
   form.about = form.about.map(link => props.journal.personKey(link))
   if (form.book !== NEW) form.book = props.journal.journalKey(form.book)
+})
+/**
+ * Close, Esc and a press beside the editor ask first when something was written; Cancel throws it away at once.
+ * What the editor fills in by itself, such as the weather, is no change of the person's.
+ */
+const written = () => JSON.stringify([form.title, form.text, form.day, form.place, form.about, form.photos.map(photo => photo.iri), form.newBook, added.value.length])
+const asking = ref(false)
+const titleField = ref<HTMLInputElement>()
+const keepButton = ref<{ $el: HTMLElement }>()
+let before = ''
+function leave() {
+  if (busy.value) return
+  if (written() === before) {
+    emit('close')
+    return
+  }
+  asking.value = true
+  void nextTick(() => keepButton.value?.$el.focus())
+}
+/** Esc with the journal menu or the place list open closes that first; it may be gone by the time the key gets here. */
+let menuUp = false
+const look = () => { menuUp = document.querySelector('.c-jmenu, .c-places-pop') !== null }
+function escape(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || event.defaultPrevented || menuUp) return
+  if (asking.value) asking.value = false
+  else leave()
+}
+onMounted(() => {
+  before = written()
+  window.addEventListener('keydown', look, { capture: true })
+  window.addEventListener('keydown', escape)
+  // A phone would open its keyboard over the form before the person has seen it.
+  if (!props.entry && globalThis.matchMedia?.('(max-width: 760px)').matches !== true) titleField.value?.focus()
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', look, { capture: true })
+  window.removeEventListener('keydown', escape)
 })
 const bookProblem = computed(() => form.book === NEW && form.newBook.trim() === '')
 const added = ref<(Prepared & { url: string, caption: string })[]>([])
@@ -187,10 +224,10 @@ async function remove() {
           <span class="c-eyebrow">{{ entry ? 'Entry in' : 'New entry in' }}</span>
           <JournalPicker v-model="form.book" :journals="journal.state.journals" :new-key="NEW" />
         </span>
-        <Button type="button" variant="ghost" size="lg" class="c-btn rounded-full" aria-label="Close" @click="emit('close')"><CIcon name="close" :size="16" /></Button>
+        <Button type="button" variant="ghost" size="lg" class="c-btn rounded-full" aria-label="Close" @click="leave"><CIcon name="close" :size="16" /></Button>
       </header>
       <label v-if="form.book === NEW" class="c-field c-editor-newbook">Name of the new journal<Input v-model="form.newBook" class="c-field-input" placeholder="Lisbon in May" :aria-invalid="bookProblem"/></label>
-      <input v-model="form.title" class="c-editor-title c-title" aria-label="Title" placeholder="Title" autocomplete="off">
+      <input ref="titleField" v-model="form.title" class="c-editor-title c-title" aria-label="Title" placeholder="Title" autocomplete="off">
       <div class="c-editor-row">
         <label class="c-field">Day<Input v-model="form.day" class="c-field-input c-editor-when" type="date" required @change="form.day = valueOf($event)"/></label>
         <label class="c-field">Time<Input v-model="form.time" class="c-field-input c-editor-when" type="time" @change="form.time = valueOf($event)"/></label>
@@ -224,11 +261,17 @@ async function remove() {
           </div>
           <label class="c-editor-photo c-editor-pick"><CIcon name="photo" :size="18" /><span>Add</span><input type="file" accept="image/*,.heic,.heif" multiple hidden aria-label="Add photos" @change="choose"></label>
         </div>
-        <span class="c-faint c-small">Photos are made smaller in your browser and lose their camera details, including where they were taken, before they are stored.</span>
+        <span class="c-faint c-small">Photos are made smaller, and camera details such as where they were taken are removed.</span>
       </div>
 
       <p v-if="failure" class="c-error" role="alert">{{ failure }}</p>
-      <footer class="c-editor-foot">
+      <footer v-if="asking" class="c-editor-foot" role="group" aria-label="Unsaved changes">
+        <span class="c-editor-ask">{{ entry ? 'Discard your changes?' : 'Discard this entry?' }}</span>
+        <span class="c-editor-gap" />
+        <Button ref="keepButton" type="button" variant="outline" size="lg" class="c-btn rounded-full" @click="asking = false">Keep writing</Button>
+        <Button type="button" variant="default" size="lg" class="c-btn rounded-full" @click="emit('close')">Discard</Button>
+      </footer>
+      <footer v-else class="c-editor-foot">
         <Button v-if="entry" type="button" variant="ghost" size="lg" class="c-btn rounded-full c-editor-delete" :disabled="busy" @click="remove"><CIcon name="trash" :size="15" /> Delete</Button>
         <span v-else class="c-editor-where">{{ chosen ? `Saved in ${chosen.title}` : form.newBook.trim() ? `Saved in ${form.newBook.trim()}` : 'Saved in a new journal' }}</span>
         <span class="c-editor-gap" />
@@ -265,6 +308,8 @@ async function remove() {
 .c-editor-pick { display: grid; place-content: center; justify-items: center; gap: 2px; border: 1.5px dashed var(--c-line); border-radius: 10px; color: var(--c-muted); font-size: 11px; font-weight: 500; cursor: pointer; }
 .c-small { font-weight: 400; }
 .c-editor-foot { display: flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--c-line); }
+
+.c-editor-ask { font-size: 14px; font-weight: 500; }
 .c-editor-where { color: var(--c-faint); font-size: 13px; }
 .c-editor-delete { margin-left: -12px; }
 .c-editor-gap { flex: 1; }

@@ -137,6 +137,11 @@
 .c-empty p { color: var(--c-muted); }
 .c-empty .c-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
 
+.c-toast { position: fixed; bottom: calc(24px + env(safe-area-inset-bottom)); left: 50%; z-index: 40; display: flex; align-items: center; gap: 6px; max-width: calc(100vw - 32px); margin: 0; padding: 4px 6px 4px 16px; border-radius: 12px; background: var(--c-ink); color: #fff; font-size: 14px; transform: translateX(-50%); }
+.c-toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-toast button { flex: none; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 760px) { .c-toast { bottom: calc(96px + env(safe-area-inset-bottom)); } }
+
 .c-error { padding: 10px 14px; border-radius: 10px; background: #fbe5e0; color: #8f2f1b; font-size: 13px; }
 
 .c-field { display: grid; gap: 6px; font-size: 12px; font-weight: 600; color: var(--c-muted); }
@@ -163,7 +168,6 @@ textarea.c-input { width: 100%; border: 1px solid var(--c-line); border-radius: 
   .c-tabbar .c-tab[aria-current='page'] { color: var(--c-accent); }
   .chronicle .c-fab { display: grid; }
   .c-banner { display: flex; }
-  .c-sample-card { display: none; }
   .c-dialog-backdrop { align-items: end; padding: 0; }
   .c-dialog { border-radius: 20px 20px 0 0; max-height: 92dvh; }
 }
