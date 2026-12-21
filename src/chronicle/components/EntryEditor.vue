@@ -51,7 +51,13 @@ watch(() => [props.journal.state.people, props.journal.state.journals], () => {
  * Close, Esc and a press beside the editor ask first when something was written; Cancel throws it away at once.
  * What the editor fills in by itself, such as the weather, is no change of the person's.
  */
-const written = () => JSON.stringify([form.title, form.text, form.day, form.place, form.about, form.photos.map(photo => photo.iri), form.newBook, added.value.length])
+const firstBook = form.book
+const written = () => JSON.stringify([
+  form.title, form.text, form.day, form.time, form.place, form.geo, form.about, form.photos.map(photo => photo.iri), added.value.length,
+  form.weatherFrom ? '' : form.weather,
+  // A journal's key changes once it is stored, so compare the keys as they are now.
+  props.journal.journalKey(form.book) === props.journal.journalKey(firstBook), form.newBook,
+])
 const asking = ref(false)
 const titleField = ref<HTMLInputElement>()
 const keepButton = ref<{ $el: HTMLElement }>()

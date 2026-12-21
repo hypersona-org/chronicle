@@ -621,4 +621,34 @@ describe('the month and year picker (THU-796)', () => {
     expect(app.find('.c-editor').exists()).toBe(false)
     app.unmount()
   })
+
+  it.each([
+    ['the weather in their own words', 'input[placeholder="How was the weather?"]', 'Frost on the beds'],
+    ['the time', 'input[type="time"]', '04:44'],
+  ])('asks before Esc throws away %s', async (_what, field, value) => {
+    const app = open()
+    await settle()
+    await app.findAll('button').find(b => b.text().includes('Write the first entry'))!.trigger('click')
+    await app.get(field).setValue(value)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await settle()
+    expect(app.get('.c-editor-foot').text()).toContain('Discard this entry?')
+    expect((app.get(field).element as HTMLInputElement).value).toBe(value)
+    app.unmount()
+  })
+
+  it('does not ask about weather it filled in by itself', async () => {
+    const app = open({ weather: true })
+    await settle()
+    await app.findAll('button').find(b => b.text().includes('Write the first entry'))!.trigger('click')
+    const editor = app.getComponent({ name: 'WeatherStrip' })
+    editor.vm.$emit('update:modelValue', '4° and clear sky')
+    editor.vm.$emit('update:from', 'open-meteo')
+    await settle()
+    expect(app.get('.c-wstrip').text()).toContain('from Open-Meteo')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await settle()
+    expect(app.find('.c-editor').exists()).toBe(false)
+    app.unmount()
+  })
 })
