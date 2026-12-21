@@ -79,7 +79,7 @@ const card = computed(() => (person.value ? `data:text/vcard;charset=utf-8,${enc
         <Input v-model="name" class="c-field-input" aria-label="Name" placeholder="Name" autocomplete="off"/>
         <Button type="submit" variant="default" size="lg" class="c-btn rounded-full" :disabled="busy">Add</Button>
       </form>
-      <label for="c-import-vcf" :class="cn(buttonVariants({ variant: 'ghost', size: 'lg' }), 'c-btn rounded-full c-import')"><CIcon name="upload" :size="15" /> Import a .vcf file<input id="c-import-vcf" type="file" accept=".vcf,text/vcard" hidden @change="importCards"></label>
+      <label for="c-import-vcf" :class="cn(buttonVariants({ variant: 'ghost', size: 'lg' }), 'c-btn rounded-full c-import')"><CIcon name="upload" :size="15" /> Import contacts (.vcf)<input id="c-import-vcf" type="file" accept=".vcf,text/vcard" hidden @change="importCards"></label>
       <p v-if="message" class="c-muted c-small" role="status">{{ message }}</p>
       <button v-for="who in people" :key="who.iri" type="button" class="c-person-row" :aria-current="who.iri === selected ? 'true' : undefined" @click="selected = who.iri">
         <PersonChip :name="who.name" />
@@ -101,8 +101,8 @@ const card = computed(() => (person.value ? `data:text/vcard;charset=utf-8,${enc
         <span class="c-title">{{ entry.title || 'Untitled entry' }}</span>
         <span class="c-muted">{{ dayLong(entry.day) }}<template v-if="entry.body.place"> · {{ entry.body.place }}</template></span>
       </button>
-      <Button as="a" variant="outline" size="lg" class="c-btn rounded-full c-person-card" :href="card" :download="`${person.name}.vcf`"><CIcon name="download" :size="15" /> Save as .vcf</Button>
-      <p class="c-faint c-small">This record is a vCard person in your persona. Folio Docs can mention the same person.</p>
+      <Button as="a" variant="outline" size="lg" class="c-btn rounded-full c-person-card" :href="card" :download="`${person.name}.vcf`"><CIcon name="download" :size="15" /> Save contact (.vcf)</Button>
+      <p class="c-faint c-small">You can mention {{ person.name }} in Folio Docs too.</p>
     </section>
   </div>
 </template>

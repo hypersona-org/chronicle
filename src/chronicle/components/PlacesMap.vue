@@ -81,10 +81,7 @@ function style(place: Place) {
       />
     </template>
     <div class="c-map-label"><CIcon name="places" :size="14" /> {{ label }} <span class="c-faint">{{ places.length }}</span></div>
-    <p class="c-map-note">
-      Places come from your entries, never from tracking.
-      <template v-if="unplaced.length"> Not on the map, no position written: {{ unplaced.map(p => p.name).join(', ') }}.</template>
-    </p>
+    <p v-if="unplaced.length" class="c-map-note">Not on the map yet: {{ unplaced.map(p => p.name).join(', ') }}</p>
   </section>
 </template>
 

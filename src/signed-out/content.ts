@@ -24,7 +24,7 @@ export const SIGNED_OUT: { chronicle: SignedOutCopy } = {
   chronicle: {
     kicker: 'Photos, people and places, day by day',
     lead: 'Your days, in a place',
-    body: 'Chronicle keeps every entry and photo in your own Hypersona persona, not in this app. Your calendar and your to-dos from Folio Tasks show up on the day they belong to.',
+    body: 'Chronicle keeps every entry and photo in your own Hypersona persona. Your calendar and your to-dos from Folio Tasks show up on the day they belong to.',
     shot: chronicleShot,
     rows: [
       { kind: 'Journal', actions: 'See, add, change and delete', on: true },
