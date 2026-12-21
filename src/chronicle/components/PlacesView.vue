@@ -32,7 +32,7 @@ function names(about: string[]): string {
         <span class="c-place-date"><span class="c-eyebrow">{{ weekdayShort(entry.day) }}</span><span class="c-title">{{ dayOfMonth(entry.day) }}</span></span>
         <span><span class="c-title c-place-title">{{ entry.title || 'Untitled entry' }}</span><span class="c-muted">{{ [names(entry.about), entry.body.photos.length ? `${entry.body.photos.length} photo${entry.body.photos.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') }}</span></span>
       </button>
-      <p class="c-faint c-place-note">Places come from what you write and the photos you add. Chronicle never tracks where you go.</p>
+      <p class="c-faint c-place-note">Places come from what you write in your entries.</p>
     </section>
     <p v-else class="c-muted c-place-sheet">Write where you were in an entry, and the place shows here.</p>
   </div>

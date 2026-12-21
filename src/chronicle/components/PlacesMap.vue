@@ -43,7 +43,8 @@ function size(place: Place): number {
 
 function style(place: Place) {
   const at = positions.value.get(place)!
-  return { left: `${at.x * 100}%`, top: `${at.y * 100}%` }
+  // Room at the top for the map's own label, and at the bottom for the name under the last pin.
+  return { left: `${at.x * 100}%`, top: `calc(56px + (100% - 112px) * ${at.y})` }
 }
 </script>
 
@@ -81,10 +82,7 @@ function style(place: Place) {
       />
     </template>
     <div class="c-map-label"><CIcon name="places" :size="14" /> {{ label }} <span class="c-faint">{{ places.length }}</span></div>
-    <p class="c-map-note">
-      Places come from your entries, never from tracking.
-      <template v-if="unplaced.length"> Not on the map, no position written: {{ unplaced.map(p => p.name).join(', ') }}.</template>
-    </p>
+    <p v-if="unplaced.length" class="c-map-note">Not on the map yet: {{ unplaced.map(p => p.name).join(', ') }}</p>
   </section>
 </template>
 

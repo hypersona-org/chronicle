@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Input } from '@/components/ui/input'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { excerpt } from '../entry-text'
 import type { Journal } from '../journal'
 import { dayLong } from '../month'
@@ -8,6 +8,8 @@ import { dayLong } from '../month'
 const props = defineProps<{ journal: Journal }>()
 const emit = defineEmits<{ open: [entry: string] }>()
 const query = ref('')
+const field = ref<{ $el: HTMLInputElement }>()
+onMounted(() => field.value?.$el.focus())
 
 const found = computed(() => {
   const words = query.value.toLowerCase().split(/\s+/u).filter(Boolean)
@@ -23,7 +25,7 @@ const found = computed(() => {
 <template>
   <div class="c-search">
     <h1 class="c-title">Search</h1>
-    <Input v-model="query" class="c-field-input" type="search" aria-label="Search your journal" placeholder="Words, places or people"/>
+    <Input ref="field" v-model="query" class="c-field-input" type="search" aria-label="Search your journal" placeholder="Words, places or people"/>
     <p v-if="query && found.length === 0" class="c-muted">Nothing in your journal matches.</p>
     <button v-for="entry in found" :key="entry.iri" type="button" class="c-search-row" @click="emit('open', entry.iri)">
       <span class="c-eyebrow">{{ dayLong(entry.day) }}</span>

@@ -3,7 +3,7 @@ import { createClient } from '@hypersona-org/sdk'
 import { flushPromises, mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SelectRoot } from 'reka-ui'
 import ChronicleApp from './ChronicleApp.vue'
 import { ENTRY, PHOTO, TODOS } from './kinds'
@@ -50,7 +50,7 @@ function open(extra: { geocoder?: string, geocoderFetch?: typeof fetch, weather?
 async function withSample() {
   const app = open()
   await settle()
-  await app.findAll('button').find(b => b.text().includes('made-up sample'))!.trigger('click')
+  await app.findAll('button').find(b => b.text().includes('sample journal'))!.trigger('click')
   await sampleStored()
   return app
 }
@@ -80,14 +80,14 @@ describe('Chronicle', { timeout: 15_000 }, () => {
     const app = open()
     await settle()
     expect(app.text()).toContain('Your journal is empty')
-    await app.findAll('button').find(b => b.text().includes('made-up sample'))!.trigger('click')
+    await app.findAll('button').find(b => b.text().includes('sample journal'))!.trigger('click')
     await sampleStored()
 
     const entries = [...storage.resources.keys()].filter(iri => storage.kinds(iri).includes(ENTRY))
     const photos = [...storage.resources.keys()].filter(iri => storage.kinds(iri).includes(PHOTO))
     expect(entries).toHaveLength(SAMPLE.length)
     expect(photos).toHaveLength(SAMPLE.reduce((sum, s) => sum + s.pictures.length, 0))
-    expect(app.text()).toContain('A made-up sample journal')
+    expect(app.text()).toContain('This is a sample journal')
     // The month view of today: the sample's first entry, at its time, with the place and the person.
     expect(app.find('.c-month-name').text()).toBe('November')
     expect(app.text()).toContain('Thursday 26')
@@ -139,6 +139,27 @@ describe('Chronicle', { timeout: 15_000 }, () => {
     // The + steps aside while the editor is open.
     expect(app.find('.c-fab').exists()).toBe(false)
     app.unmount()
+  })
+
+  it('opens an entry at its top on a phone, and goes back to where the list was', async () => {
+    const before = Object.getOwnPropertyDescriptor(window, 'matchMedia')
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: (query: string) => ({ matches: query.includes('760px'), media: query, addEventListener: () => undefined, removeEventListener: () => undefined }) })
+    const scrolled = vi.spyOn(window, 'scrollTo')
+    const app = await withSample()
+    await app.find('.c-tabbar').findAll('button').find(b => b.text() === 'Journal')!.trigger('click')
+    const at = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(900)
+    await app.find('.c-jcard button').trigger('click')
+    await settle()
+    expect(scrolled).toHaveBeenLastCalledWith(0, 0)
+    at.mockReturnValue(0)
+    await app.findAll('button').find(b => b.text() === 'Back')!.trigger('click')
+    await settle()
+    expect(scrolled).toHaveBeenLastCalledWith(0, 900)
+    app.unmount()
+    at.mockRestore()
+    scrolled.mockRestore()
+    if (before) Object.defineProperty(window, 'matchMedia', before)
+    else Reflect.deleteProperty(window, 'matchMedia')
   })
 
   it('has no + on the empty journal, which has its own button', async () => {
@@ -452,7 +473,7 @@ describe('Chronicle', { timeout: 15_000 }, () => {
   it('shows the people and the places of the journal', async () => {
     const app = open()
     await settle()
-    await app.findAll('button').find(b => b.text().includes('made-up sample'))!.trigger('click')
+    await app.findAll('button').find(b => b.text().includes('sample journal'))!.trigger('click')
     await sampleStored()
     await app.findAll('.c-nav').find(b => b.text().includes('People'))!.trigger('click')
     expect(app.text()).toContain('Anna Peeters')
@@ -461,14 +482,14 @@ describe('Chronicle', { timeout: 15_000 }, () => {
     expect(app.find('.c-person-card').attributes('href')).toMatch(/^data:text\/vcard/)
     await app.findAll('.c-nav').find(b => b.text().includes('Places'))!.trigger('click')
     expect(app.find('.c-place-name').text()).toBe('Kouter allotments')
-    expect(app.text()).toContain('Chronicle never tracks where you go')
+    expect(app.text()).toContain('Places come from what you write in your entries')
     app.unmount()
   })
 
   it('lists the journals in the sidebar, shows one journal, and gives each day its sunrise', async () => {
     const app = open()
     await settle()
-    await app.findAll('button').find(b => b.text().includes('made-up sample'))!.trigger('click')
+    await app.findAll('button').find(b => b.text().includes('sample journal'))!.trigger('click')
     await sampleStored()
     const plot = SAMPLE.filter(s => s.place === 'Kouter allotments').length
     const shelves = () => app.findAll('.c-shelf').map(b => b.text().replace(/\s+/gu, ' ').trim())
@@ -555,6 +576,79 @@ describe('the month and year picker (THU-796)', () => {
     await app.find('[aria-label="Next month"]').trigger('click')
     await settle()
     expect(app.find('.c-month-name').text()).toBe('April')
+    app.unmount()
+  })
+
+  it('brings a deleted entry back with Undo', async () => {
+    const app = await withSample()
+    const entries = () => app.get('.c-sidebar .c-nav .c-count').text()
+    const before = entries()
+    await app.findAll('.c-sidebar .c-nav')[0]!.trigger('click')
+    const title = app.get('.c-entry-title').text()
+    await app.findAll('.c-entry button').find(b => b.text() === 'Edit')!.trigger('click')
+    await app.get('.c-editor-delete').trigger('click')
+    await settle()
+    expect(entries()).toBe(String(Number(before) - 1))
+    expect(app.get('.c-toast').text()).toContain(title)
+    await app.get('.c-toast button').trigger('click')
+    await settle()
+    expect(entries()).toBe(before)
+    expect(app.get('.c-entry-title').text()).toBe(title)
+    expect(app.find('.c-toast').exists()).toBe(false)
+    app.unmount()
+  })
+
+  it('asks before Esc throws away what was written, and closes an untouched entry at once', async () => {
+    const app = open()
+    await settle()
+    const start = () => app.findAll('button').find(b => b.text().includes('Write the first entry'))!.trigger('click')
+    const escape = async () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+      await settle()
+    }
+    await start()
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Title')
+    await escape()
+    expect(app.find('.c-editor').exists()).toBe(false)
+    await start()
+    await app.get('.c-editor textarea').setValue('Leek soup')
+    await escape()
+    expect(app.get('.c-editor-foot').text()).toContain('Discard this entry?')
+    await app.findAll('.c-editor-foot button').find(b => b.text() === 'Keep writing')!.trigger('click')
+    expect((app.get('.c-editor textarea').element as HTMLTextAreaElement).value).toBe('Leek soup')
+    await escape()
+    await app.findAll('.c-editor-foot button').find(b => b.text() === 'Discard')!.trigger('click')
+    expect(app.find('.c-editor').exists()).toBe(false)
+    app.unmount()
+  })
+
+  it.each([
+    ['the weather in their own words', 'input[placeholder="How was the weather?"]', 'Frost on the beds'],
+    ['the time', 'input[type="time"]', '04:44'],
+  ])('asks before Esc throws away %s', async (_what, field, value) => {
+    const app = open()
+    await settle()
+    await app.findAll('button').find(b => b.text().includes('Write the first entry'))!.trigger('click')
+    await app.get(field).setValue(value)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await settle()
+    expect(app.get('.c-editor-foot').text()).toContain('Discard this entry?')
+    expect((app.get(field).element as HTMLInputElement).value).toBe(value)
+    app.unmount()
+  })
+
+  it('does not ask about weather it filled in by itself', async () => {
+    const app = open({ weather: true })
+    await settle()
+    await app.findAll('button').find(b => b.text().includes('Write the first entry'))!.trigger('click')
+    const editor = app.getComponent({ name: 'WeatherStrip' })
+    editor.vm.$emit('update:modelValue', '4° and clear sky')
+    editor.vm.$emit('update:from', 'open-meteo')
+    await settle()
+    expect(app.get('.c-wstrip').text()).toContain('from Open-Meteo')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await settle()
+    expect(app.find('.c-editor').exists()).toBe(false)
     app.unmount()
   })
 })

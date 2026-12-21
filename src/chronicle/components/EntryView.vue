@@ -71,8 +71,6 @@ const also = computed(() => {
       </button>
       <span class="c-faint">{{ also.count }} {{ also.count === 1 ? 'entry' : 'entries' }} together</span>
     </section>
-
-    <p class="c-entry-foot c-faint"><CIcon name="lock" :size="14" /> This entry is a Markdown file in your persona. Chronicle shows your to-dos and does not change them.</p>
   </article>
 </template>
 
@@ -100,7 +98,6 @@ const also = computed(() => {
 .c-also-row { all: unset; display: flex; align-items: baseline; gap: 10px; cursor: pointer; }
 .c-also-row .c-title { font-size: 20px; }
 .c-also-row:hover .c-title { text-decoration: underline; text-decoration-thickness: 1px; }
-.c-entry-foot { display: flex; align-items: center; gap: 6px; font-size: 12px; }
 
 @media (max-width: 760px) {
   .c-mosaic { order: -1; margin: -20px -16px 0; height: 300px; gap: 3px; }

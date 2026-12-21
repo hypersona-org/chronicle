@@ -149,8 +149,8 @@ const host = computed(() => {
 .so {
   --so-bg: #fff;
   --so-ink: #37352f;
-  --so-muted: #787774;
-  --so-faint: #9b9a97;
+  --so-muted: #5f5e5a;
+  --so-faint: #6f6d68;
   --so-line: #e9e9e7;
   --so-soft: #f7f7f5;
   --so-kicker-bg: #efeafe;
@@ -212,12 +212,12 @@ const host = computed(() => {
 .so.is-chronicle {
   --so-bg: #fbf7f2;
   --so-ink: #1e1b18;
-  --so-muted: #6f665d;
-  --so-faint: #9b9a97;
+  --so-muted: #665d56;
+  --so-faint: #746a61;
   --so-line: #ede5da;
   --so-soft: #f5efe7;
   --so-kicker-bg: #fbe3d9;
-  --so-kicker: #c4502f;
+  --so-kicker: #b34222;
   --so-mark: #f6c9b6;
   --so-stage-from: #f9e2d0;
   --so-stage-to: #f5ede0;
@@ -388,7 +388,7 @@ a.so-part:hover {
 }
 
 .is-chronicle .so-new {
-  background: #e2684a;
+  background: #c4502f;
 }
 
 .so-title {

@@ -30,7 +30,7 @@ const photos = computed(() => together.value.flatMap(e => e.body.photos.map(p =>
 
 <template>
   <aside class="c-dpanel">
-    <span class="c-label">This day</span>
+    <span v-if="sky.weather || sky.sunrise || events.length" class="c-label">This day</span>
     <div v-if="sky.weather || sky.sunrise" class="c-weather">
       <span v-if="degrees" class="c-title">{{ degrees }}</span>
       <span>
@@ -52,7 +52,6 @@ const photos = computed(() => together.value.flatMap(e => e.body.photos.map(p =>
           <a v-if="tasksUrl" :href="tasksUrl" target="_blank" rel="noopener" :aria-label="`Open ${m.todo.name} in Folio Tasks`"><CIcon name="out" :size="16" /></a>
         </template>
       </div>
-      <p class="c-faint c-small">Ticking them off happens in Folio Tasks. Chronicle only shows them here.</p>
     </template>
 
     <template v-if="person && together.length">

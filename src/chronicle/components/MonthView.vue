@@ -126,7 +126,7 @@ function move(by: number) {
 .c-pick { display: inline-flex; align-items: center; gap: 4px; margin: 0 -4px; padding: 0 4px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; line-height: inherit; cursor: pointer; }
 .c-pick:hover, .c-pick[data-state='open'] { background: #f1e9df; }
 .c-pick:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
-.c-pick-mark { font-size: 11px; line-height: 1; color: var(--c-accent); transform: translateY(-2px); }
+.c-pick-mark { font-size: 11px; line-height: 1; color: var(--c-accent-ink); transform: translateY(-2px); }
 .c-month-name { font-size: 96px; line-height: 1; letter-spacing: -0.03em; }
 .c-stats { display: flex; gap: 28px; margin: 0 0 4px; }
 .c-stats > div { display: grid; }

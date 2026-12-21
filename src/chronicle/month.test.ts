@@ -61,6 +61,18 @@ describe('the month', () => {
   })
 })
 
+describe('the drawn map', () => {
+  it('keeps two places in one street far enough apart to read both names', () => {
+    const found = places([
+      entry('2026-12-02', { place: 'Ghent centre', geo: { lat: 51.0569, lon: 3.7213 } }),
+      entry('2026-12-06', { place: 'Café on the square', geo: { lat: 51.0541, lon: 3.7276 } }),
+      entry('2026-12-16', { place: 'The dyke', geo: { lat: 51.0252, lon: 3.7611 } }),
+    ])
+    const [cafe, ghent] = ['Café on the square', 'Ghent centre'].map(name => layout(found).get(found.find(p => p.name === name)!)!)
+    expect(Math.hypot(cafe!.x - ghent!.x, cafe!.y - ghent!.y)).toBeGreaterThanOrEqual(0.239)
+  })
+})
+
 describe('the month and year picker', () => {
   it('offers every year from the oldest entry to next year, newest first', () => {
     const entries = [entry('2014-03-02'), entry('2026-11-20'), entry('')]

@@ -140,8 +140,8 @@ function names(entry: Entry): string[] {
 .c-week-strip { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 0 18px; padding: 0; list-style: none; text-align: center; font-size: 12px; color: var(--c-faint); }
 .c-week-strip li { display: grid; justify-items: center; gap: 4px; }
 .c-week-dot { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--c-line); border-radius: 50%; font-size: 12px; }
-.is-written .c-week-dot { border-color: transparent; background: var(--c-accent-soft); color: var(--c-accent); }
-.is-today .c-week-dot { border-color: transparent; background: var(--c-accent); color: #fff; font-weight: 700; }
+.is-written .c-week-dot { border-color: transparent; background: var(--c-accent-soft); color: var(--c-accent-ink); }
+.is-today .c-week-dot { border-color: transparent; background: var(--c-accent-fill); color: #fff; font-weight: 700; }
 .c-today-card { margin-bottom: 14px; padding: 14px 16px; }
 .c-today-card header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 11px; }
 .c-today-card ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }

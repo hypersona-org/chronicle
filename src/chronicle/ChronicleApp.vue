@@ -7,7 +7,8 @@ import '@fontsource-variable/literata'
 import './chronicle.css'
 import type { Client, OAuthSession } from '@hypersona-org/sdk'
 import { LwsError, bearerFetch } from '@hypersona-org/sdk'
-import { computed, inject, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { useOnline } from '@vueuse/core'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { SUITE, partHref } from '@/suite/suite'
 import CIcon from './components/CIcon.vue'
 import EntryEditor from './components/EntryEditor.vue'
@@ -87,6 +88,7 @@ const editing = ref<{ entry?: Entry, day?: string, shelf?: string } | undefined>
 const sampling = ref(false)
 const failure = ref<string>()
 const phone = ref(false)
+const online = useOnline()
 const tasksUrl = computed(() => (suite ? partHref(suite.config, 'tasks', suite.persona) : props.config.parts?.tasks))
 const sample = computed(() => state.entries.some(e => e.body.sample))
 /** The empty journal has its own Write the first entry button, so the + of every page waits until there is one. */
@@ -149,9 +151,24 @@ function openJournal() {
   })
 }
 onBeforeUnmount(() => {
+  clearTimeout(deletedTimer)
   media?.removeEventListener('change', follow)
   window.removeEventListener('keydown', shortcut)
   journal.close()
+})
+
+// Every page opens at its top. On a phone the list and an open entry share one page, so Back returns to where the list was.
+let listAt = 0
+watch([view, entry], ([nowView, now], [wasView, was]) => {
+  if (nowView !== wasView) {
+    listAt = 0
+    void nextTick(() => window.scrollTo(0, 0))
+  }
+  else if (phone.value && nowView === 'journal' && (now === undefined) !== (was === undefined)) {
+    if (now !== undefined) listAt = window.scrollY
+    const top = now === undefined ? listAt : 0
+    void nextTick(() => window.scrollTo(0, top))
+  }
 })
 
 function open(iri: string) {
@@ -162,6 +179,8 @@ function open(iri: string) {
 
 function go(next: View) {
   if (next === 'journal') shelf.value = undefined
+  // On a phone an open entry covers the journal: the Journal tab goes back to the list.
+  if (next === 'journal' && phone.value && view.value === 'journal') entry.value = undefined
   view.value = next
 }
 
@@ -177,6 +196,30 @@ function saved(stored: Entry) {
   if (shelf.value !== undefined && shelf.value !== stored.journal) shelf.value = stored.journal
   entry.value = stored.iri
   day.value = stored.day
+}
+
+/** The entry deleted last, with Undo, for a few seconds. Its photos stay in the persona, so all of it can come back. */
+const deleted = shallowRef<Entry>()
+let deletedTimer: ReturnType<typeof setTimeout> | undefined
+function removed() {
+  const last = editing.value?.entry
+  editing.value = undefined
+  entry.value = undefined
+  clearTimeout(deletedTimer)
+  deleted.value = last
+  deletedTimer = setTimeout(() => { deleted.value = undefined }, 6000)
+}
+function undoDelete() {
+  const last = deleted.value
+  clearTimeout(deletedTimer)
+  deleted.value = undefined
+  if (last === undefined) return
+  try {
+    entry.value = journal.createEntry({ title: last.title, day: last.day, about: last.about, body: last.body, journal: last.journal }).iri
+  }
+  catch (error) {
+    failure.value = error instanceof Error ? error.message : 'Chronicle could not bring the entry back.'
+  }
 }
 
 async function trySample() {
@@ -205,6 +248,7 @@ async function trySample() {
           :app-name="suite.part.name"
           :persona-name="persona.name ?? 'Your persona'"
           :lost="suite.lost"
+          :offline="!online"
           @another="suite.another()"
           @manage="suite.manage()"
           @disconnect="suite.disconnect()"
@@ -225,19 +269,15 @@ async function trySample() {
           </button>
         </template>
         <div class="c-sidebar-foot">
-          <div v-if="sample" class="c-note-card c-sample-card">
-            <strong>A made-up sample journal</strong>
-            The people, places and pictures are invented, to show what Chronicle does.
-          </div>
           <div class="c-note-card">
             <strong>Your journal lives in your Hypersona</strong>
-            Chronicle reads your to-dos and calendar to place them on your days. To-dos are ticked off in Folio Tasks.
+            Your to-dos and calendar events show on the day they belong to.
           </div>
         </div>
       </nav>
 
       <main class="c-main">
-        <p v-if="sample" class="c-banner" role="note"><CIcon name="lock" :size="15" /> A made-up sample journal: the people, places and pictures are invented.</p>
+        <p v-if="sample" class="c-banner" role="note"><CIcon name="lock" :size="15" /> This is a sample journal. The people, places and pictures are made up.</p>
         <p v-if="failure" class="c-error" role="alert">{{ failure }}</p>
         <p v-if="suite?.lost" class="c-banner c-lost" role="alert">
           Chronicle lost its connection to your Hypersona. What you see may be out of date.
@@ -254,12 +294,11 @@ async function trySample() {
           <div class="c-actions"><Button type="button" variant="default" size="lg" class="c-btn rounded-full" @click="openJournal">Try again</Button></div>
         </div>
         <div v-else-if="state.entries.length === 0 && view !== 'people'" class="c-empty">
-          <Wordmark v-if="!phone" />
           <h1 class="c-title">Your journal is empty</h1>
-          <p>Write about your day with photos, the people you were with and where you were. Each entry is a file in your persona.</p>
+          <p>Write about your day with photos, the people you were with and where you were.</p>
           <div class="c-actions">
             <Button type="button" variant="default" size="lg" class="c-btn rounded-full" @click="editing = {}"><CIcon name="plus" :size="15" /> Write the first entry</Button>
-            <Button type="button" variant="outline" size="lg" class="c-btn rounded-full" :disabled="sampling" @click="trySample">{{ sampling ? 'Adding the sample…' : 'Try a made-up sample journal' }}</Button>
+            <Button type="button" variant="outline" size="lg" class="c-btn rounded-full" :disabled="sampling" @click="trySample">{{ sampling ? 'Adding the sample…' : 'Add a sample journal' }}</Button>
           </div>
         </div>
         <template v-else>
@@ -273,13 +312,17 @@ async function trySample() {
     </div>
 
     <nav class="c-tabbar" aria-label="Chronicle">
-      <button v-for="item in NAV.slice(0, 4)" :key="item.view" type="button" class="c-tab" :aria-current="view === item.view ? 'page' : undefined" @click="view = item.view">
+      <button v-for="item in NAV.slice(0, 4)" :key="item.view" type="button" class="c-tab" :aria-current="view === item.view ? 'page' : undefined" @click="go(item.view)">
         <CIcon :name="item.icon" :size="22" /> {{ item.label }}
       </button>
       <!-- The + of every page, placed from the tab bar's top edge, so it clears the bar however tall the safe area makes it. -->
       <button v-if="!empty && !editing" type="button" class="c-fab" :aria-label="writeLabel" @click="write"><CIcon name="plus" :size="24" /></button>
     </nav>
 
-    <EntryEditor v-if="editing" :journal="journal" :entry="editing.entry" :shelf="editing.entry ? shelf : editing.shelf" :day="editing.day" :today="today" :tools="tools" :fetch="geocoderFetch" :weather-fetch="weatherFetch" @saved="saved" @removed="editing = undefined; entry = undefined" @close="editing = undefined" />
+    <EntryEditor v-if="editing" :journal="journal" :entry="editing.entry" :shelf="editing.entry ? shelf : editing.shelf" :day="editing.day" :today="today" :tools="tools" :fetch="geocoderFetch" :weather-fetch="weatherFetch" @saved="saved" @removed="removed" @close="editing = undefined" />
+    <p v-if="deleted" class="c-toast" role="status">
+      <span>Deleted “{{ deleted.title || 'Untitled entry' }}”</span>
+      <button type="button" @click="undoDelete">Undo</button>
+    </p>
   </div>
 </template>
