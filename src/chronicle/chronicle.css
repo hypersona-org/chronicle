@@ -8,17 +8,20 @@
   --c-card: #ffffff;
   --c-ink: #1e1b18;
   --c-text: #3b352f;
-  --c-muted: #7a716a;
-  --c-faint: #a59c93;
+  --c-muted: #665d56;
+  /* The lightest text: 4.5:1 on paper, cards and the sidebar. */
+  --c-faint: #746a61;
   --c-line: #ece4da;
   --c-accent: #e2684a;
-  --c-accent-ink: #c4502f;
+  /* The accent under white words, and as words on paper: 4.5:1 or better. The coral itself is for shapes. */
+  --c-accent-fill: #c4502f;
+  --c-accent-ink: #b34222;
   --c-accent-soft: #fbe5dc;
-  --c-calendar: #c4650a;
+  --c-calendar: #a35206;
   --c-tasks: #6b4bc2;
   --c-agent: #5b4fe0;
   --c-person-soft: #fbe4d2;
-  --c-person: #c4650a;
+  --c-person: #a35206;
   --c-land: #efe7da;
   --c-water: #bcd5e5;
   --c-park: #d6e5c6;
@@ -81,7 +84,7 @@
 .chronicle .menu-heading { font-size: 16px; }
 .chronicle .menu-sub, .chronicle .menu-text { color: var(--c-muted); }
 .chronicle .menu-text { font-size: 13px; line-height: 18px; }
-.chronicle .menu-primary { min-height: 38px; border-radius: 999px; background: var(--c-accent-ink); color: #fff; font-size: 14px; }
+.chronicle .menu-primary { min-height: 38px; border-radius: 999px; background: var(--c-accent-fill); color: #fff; font-size: 14px; }
 .chronicle .persona-menu hr { margin: 0; background: var(--c-line); }
 .chronicle .menu-item { padding: 12px 16px; border-radius: 0; font-size: 14px; font-weight: 500; }
 .chronicle .menu-item .menu-sub { font-weight: 400; color: var(--c-faint); }
@@ -106,7 +109,7 @@
 .c-wordmark-name { font-family: var(--f-title); font-style: italic; font-size: 36px; line-height: 1; letter-spacing: -0.01em; }
 .c-wordmark.is-small .c-wordmark-name { font-size: 20px; }
 
-.c-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-accent); }
+.c-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-accent-ink); }
 .c-title { margin: 0; font-family: var(--f-title); font-weight: 400; color: var(--c-ink); letter-spacing: -0.015em; }
 .c-muted { color: var(--c-muted); }
 .c-faint { color: var(--c-faint); }
@@ -115,8 +118,8 @@
 
 .c-btn.c-new { width: 100%; justify-content: flex-start; margin: 4px 0 14px; font-size: 14px; }
 .c-key { margin-left: auto; padding: 0 6px; border-radius: 5px; background: rgb(255 255 255 / 22%); font: 600 11px/18px var(--f-ui, inherit); }
-.chronicle .c-fab { position: absolute; right: 16px; bottom: calc(100% + 17px); display: none; width: 56px; height: 56px; place-items: center; border: 0; border-radius: 50%; background: var(--c-accent); color: #fff; box-shadow: 0 8px 20px rgb(226 104 74 / 35%); }
-.chronicle .c-add { display: grid; width: 32px; height: 32px; place-items: center; border: 0; border-radius: 50%; background: var(--c-accent); color: #fff; }
+.chronicle .c-fab { position: absolute; right: 16px; bottom: calc(100% + 17px); display: none; width: 56px; height: 56px; place-items: center; border: 0; border-radius: 50%; background: var(--c-accent-fill); color: #fff; box-shadow: 0 8px 20px rgb(196 80 47 / 32%); }
+.chronicle .c-add { display: grid; width: 32px; height: 32px; place-items: center; border: 0; border-radius: 50%; background: var(--c-accent-fill); color: #fff; }
 
 .c-banner { display: none; align-items: center; gap: 10px; margin-bottom: 18px; padding: 10px 14px; border-radius: 12px; background: #f6efe5; color: var(--c-text); font-size: 13px; }
 
@@ -165,9 +168,12 @@ textarea.c-input { width: 100%; border: 1px solid var(--c-line); border-radius: 
     padding: 8px 8px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--c-line); background: var(--c-paper);
   }
   .c-tabbar .c-tab { all: unset; display: grid; justify-items: center; gap: 2px; padding: 6px 0; font-size: 12px; color: var(--c-faint); cursor: pointer; }
-  .c-tabbar .c-tab[aria-current='page'] { color: var(--c-accent); }
+  .c-tabbar .c-tab[aria-current='page'] { color: var(--c-accent-ink); }
   .chronicle .c-fab { display: grid; }
   .c-banner { display: flex; }
+  /* A page that starts at the top edge, such as the map or an entry's photos, starts under the banner when there is one. */
+  .c-main .c-banner ~ .c-places,
+  .c-main .c-banner ~ * .c-mosaic { margin-top: 0; }
   .c-dialog-backdrop { align-items: end; padding: 0; }
   .c-dialog { border-radius: 20px 20px 0 0; max-height: 92dvh; }
 }
@@ -188,14 +194,14 @@ html:has(.app.part-chronicle) body {
   --card-foreground: #1e1b18;
   --popover: #ffffff;
   --popover-foreground: #1e1b18;
-  --primary: #e2684a;
+  --primary: #c4502f;
   --primary-foreground: #ffffff;
   --secondary: #f1e9df;
   --secondary-foreground: #1e1b18;
   --muted: #f1e9df;
-  --muted-foreground: #7a716a;
+  --muted-foreground: #665d56;
   --accent: #fbe5dc;
-  --accent-foreground: #c4502f;
+  --accent-foreground: #b34222;
   --destructive: #c4502f;
   --border: #ece4da;
   --input: #ece4da;
@@ -215,17 +221,17 @@ html:has(.app.part-chronicle) body {
 .c-jpick:hover, .c-jpick[data-state='open'] { border-color: #d9cfc2; background: #f3ece2; }
 .c-jpick:focus-visible { outline: 2px solid #c4502f; outline-offset: 2px; }
 .c-jpick-name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.c-jpick-chev { color: #7a716a; }
-.c-jtile { display: grid; flex: none; width: 24px; height: 24px; place-items: center; border-radius: 7px; background: #f3ece3; color: #7a716a; }
+.c-jpick-chev { color: #665d56; }
+.c-jtile { display: grid; flex: none; width: 24px; height: 24px; place-items: center; border-radius: 7px; background: #f3ece3; color: #665d56; }
 .c-jtile.is-new { border: 1px dashed #d9cfc2; background: transparent; }
 .c-jmenu { z-index: 30; width: 260px; padding: 6px; border: 1px solid #ece4da; border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgb(30 27 24 / 14%); color: #1e1b18; font-family: 'Instrument Sans Variable', system-ui, sans-serif; }
-.c-jmenu-label { padding: 6px 10px 4px; color: #a59c93; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.c-jmenu-label { padding: 6px 10px 4px; color: #746a61; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 .c-jmenu-row { gap: 10px; padding: 7px 10px 7px 8px; border-radius: 9px; cursor: pointer; }
 .c-jmenu-row[data-highlighted], .c-jmenu-row[data-current='true'] { background: #f6f1ea; color: #1e1b18; }
 .c-jmenu-row .c-jtile { width: 26px; height: 26px; }
 .c-jmenu-words { display: grid; flex: 1; gap: 1px; min-width: 0; }
 .c-jmenu-words strong { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .c-jmenu-words strong.is-plain { font-weight: 500; }
-.c-jmenu-words small { color: #a59c93; font-size: 12px; }
+.c-jmenu-words small { color: #746a61; font-size: 12px; }
 .c-jmenu-check { color: #c4502f; }
 .c-jmenu-sep { margin: 4px 6px; background: #ece4da; }

@@ -81,7 +81,7 @@ watchEffect(() => {
   --l-bg: #ffffff;
   --l-ink: #37352f;
   --l-text: #37352f;
-  --l-muted: #787774;
+  --l-muted: #5f5e5a;
   --l-line: #e9e9e7;
   --l-soft: #f7f7f5;
   --l-accent: #5b4fe0;
@@ -105,10 +105,10 @@ watchEffect(() => {
   --l-bg: #fbf7f2;
   --l-ink: #1e1b18;
   --l-text: #3b352f;
-  --l-muted: #7a716a;
+  --l-muted: #665d56;
   --l-line: #ece4da;
   --l-soft: #f8f2ea;
-  --l-accent: #c4502f;
+  --l-accent: #b34222;
   --l-note: #fbe5dc;
   --l-ui: 'Instrument Sans Variable', system-ui, sans-serif;
   --l-title: 'Instrument Serif', 'Times New Roman', serif;

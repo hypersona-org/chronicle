@@ -72,7 +72,7 @@ function key(moment: Moment): string {
 .is-event .c-moment-dot { background: var(--c-calendar); }
 .is-todo .c-moment-dot { background: var(--c-tasks); }
 .c-moment-body { display: grid; align-content: start; gap: 2px; padding-bottom: 14px; }
-.c-moment-kind { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-accent); }
+.c-moment-kind { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-accent-ink); }
 .is-event .c-moment-kind { color: var(--c-calendar); }
 .is-todo .c-moment-kind { color: var(--c-tasks); }
 .c-moment-entry { all: unset; font-family: var(--f-title); font-size: 22px; line-height: 1.15; color: var(--c-ink); cursor: pointer; }
