@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/hypersona-org/chronicle/compare/v1.0.0...v1.1.0) (2026-12-22)
+
+
+### Features
+
+* **ui:** write first when an entry opens ([#43](https://github.com/hypersona-org/chronicle/issues/43)) ([f312d84](https://github.com/hypersona-org/chronicle/commit/f312d84f976b96fa554573888fe7093a1fa329c4))
+
+
+### Bug Fixes
+
+* **ui:** keep a photo when saving an entry fails halfway ([#44](https://github.com/hypersona-org/chronicle/issues/44)) ([4b59a93](https://github.com/hypersona-org/chronicle/commit/4b59a93969b528e364e0824670bc4502a1d1bab3))
+* **ui:** keep what you write, open offline, undo a delete ([#41](https://github.com/hypersona-org/chronicle/issues/41)) ([cc66f55](https://github.com/hypersona-org/chronicle/commit/cc66f55ab1a529dbc222e0db467ffd993894237e))
+
 ## 1.0.0 (2026-12-18)
 
 
