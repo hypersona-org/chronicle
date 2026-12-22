@@ -112,7 +112,7 @@ const added = ref<(Prepared & { url: string, caption: string })[]>([])
 const busy = ref(false)
 /** A new entry with nothing in it is not stored. The day, the time and weather that filled itself in are not writing. */
 const blank = computed(() => !props.entry && !form.title.trim() && !form.text.trim() && !form.place.trim() && !form.geo.trim()
-  && form.about.length === 0 && added.value.length === 0 && (form.weatherFrom !== undefined || !form.weather.trim()))
+  && form.about.length === 0 && form.photos.length === 0 && added.value.length === 0 && (form.weatherFrom !== undefined || !form.weather.trim()))
 const failure = ref<string>()
 const near = computed(() => parseGeo(form.geo))
 /** The line after the place in the Where field: what the search said for a place just picked, else the town. */
@@ -201,16 +201,19 @@ async function save() {
   busy.value = true
   failure.value = undefined
   try {
-    const photos = [...form.photos]
-    for (const photo of added.value) {
+    // A stored photo joins the entry's photos at once, so a second try after a failure still has it and stores it only once.
+    for (const photo of [...added.value]) {
+      // One can be taken out while another is being stored.
+      if (!added.value.includes(photo)) continue
       const stored = await props.journal.addPhoto(photo.image, { caption: photo.caption, about: form.about, ...(photo.taken ? { taken: photo.taken } : {}) })
-      photos.push({ iri: stored.iri, caption: photo.caption })
+      form.photos = [...form.photos, { iri: stored.iri, caption: photo.caption }]
+      added.value = added.value.filter(other => other.url !== photo.url)
+      URL.revokeObjectURL(photo.url)
     }
-    added.value = []
     const geo = parseGeo(form.geo)
     const body: EntryText = {
       text: form.text,
-      photos,
+      photos: form.photos,
       ...(form.place.trim() ? { place: form.place.trim() } : {}),
       ...(form.town.trim() ? { town: form.town.trim() } : {}),
       ...(geo ? { geo } : {}),
