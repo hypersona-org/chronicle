@@ -63,3 +63,30 @@ it.each([['a new', undefined], ['an existing', existing]])('keeps the photo of %
   expect(storedPhotos()).toBe(1)
   editor.unmount()
 })
+
+it('leaves out a photo that is taken out while the one before it is being stored', async () => {
+  const entries: Draft[] = []
+  const stored: (() => void)[] = []
+  const { journal } = journalThatFailsOnce()
+  Object.assign(journal, {
+    addPhoto: () => new Promise(done => stored.push(() => done({ iri: `https://example.org/photo-${stored.length}`, about: [] }))),
+    createEntry: async (draft: Draft) => entries.push(draft),
+  })
+  const editor = mount(EntryEditor, {
+    props: { journal, today: '2026-12-22' },
+    global: { stubs: { JournalPicker: true, PlaceField: true, PinDrop: true, WeatherStrip: true, PhotoImg: true } },
+  })
+  const input = editor.get('input[type="file"]')
+  Object.defineProperty(input.element, 'files', { value: ['soup.jpg', 'bread.jpg'].map(name => new File(['x'], name, { type: 'image/jpeg' })) })
+  await input.trigger('change')
+  await flushPromises()
+
+  await editor.get('form').trigger('submit')
+  await editor.findAll('[aria-label="Take this photo out"]')[1]!.trigger('click')
+  stored[0]!()
+  await flushPromises()
+
+  expect(stored).toHaveLength(1)
+  expect(entries.map(draft => draft.body.photos)).toEqual([[{ iri: 'https://example.org/photo-1', caption: '' }]])
+  editor.unmount()
+})

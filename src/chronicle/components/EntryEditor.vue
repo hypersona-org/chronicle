@@ -203,6 +203,8 @@ async function save() {
   try {
     // A stored photo joins the entry's photos at once, so a second try after a failure still has it and stores it only once.
     for (const photo of [...added.value]) {
+      // One can be taken out while another is being stored.
+      if (!added.value.includes(photo)) continue
       const stored = await props.journal.addPhoto(photo.image, { caption: photo.caption, about: form.about, ...(photo.taken ? { taken: photo.taken } : {}) })
       form.photos = [...form.photos, { iri: stored.iri, caption: photo.caption }]
       added.value = added.value.filter(other => other.url !== photo.url)
