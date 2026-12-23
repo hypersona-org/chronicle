@@ -27,7 +27,6 @@
     "@fontsource-variable/literata": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "@hypersona-org/sdk": "0.14.1",
-    "@milkdown/kit": "^7.26.1",
     "@tanstack/db": "1.0.0-rc.1.10",
     "@tanstack/offline-transactions": "1.2.1",
     "@vueuse/core": "^15.1.0",
