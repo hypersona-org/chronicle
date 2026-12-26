@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1](https://github.com/hypersona-org/chronicle/compare/v1.1.0...v1.1.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** move to @hypersona-org/sdk 0.14.1, so offline changes in a second tab are kept ([#45](https://github.com/hypersona-org/chronicle/issues/45)) ([8d642a6](https://github.com/hypersona-org/chronicle/commit/8d642a61cabb5406e186f7d877ebe9e06cc05661))
+* **deps:** move to @hypersona-org/sdk 0.15.0, so connecting again keeps the persona ([#50](https://github.com/hypersona-org/chronicle/issues/50)) ([d756004](https://github.com/hypersona-org/chronicle/commit/d75600448064e1037f58fd26b593070dd503ffa9))
+
 ## [1.1.0](https://github.com/hypersona-org/chronicle/compare/v1.0.0...v1.1.0) (2026-12-22)
 
 
