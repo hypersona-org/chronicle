@@ -6,11 +6,11 @@ import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SelectRoot } from 'reka-ui'
 import ChronicleApp from './ChronicleApp.vue'
-import { ENTRY, PHOTO, TODOS } from './kinds'
+import { ENTRY, EVENT, PHOTO, TODOS } from './kinds'
 import type { Painter } from './sample'
 import { SAMPLE } from './sample'
 import { sunriseTime } from './sun'
-import { BASE, FakeStorage, PERSONA } from './test/fake'
+import { BASE, contextOf, FakeStorage, PERSONA } from './test/fake'
 import { testSync } from './test/sync'
 import { SUITE } from '@/suite/suite'
 
@@ -109,6 +109,43 @@ describe('Chronicle', { timeout: 15_000 }, () => {
     const todo = [...storage.resources.keys()].find(iri => storage.kinds(iri).includes(TODOS[0]!))!
     expect(storage.sent.filter(sent => sent.url.startsWith(todo) && sent.method !== 'GET' && sent.method !== 'HEAD')).toEqual([])
     app.unmount()
+  })
+
+  it('shows a repeating and a long event of the day in Month and next to the entry', async () => {
+    const event = (fields: object) => storage.put(JSON.stringify({ '@context': contextOf('Event'), '@id': '', '@type': 'Event', ...fields }), 'application/ld+json', [EVENT])
+    const at = (month: number, day: number, hour: number) => new Date(2026, month, day, hour).toISOString()
+    event({ summary: 'Choir practice', start: at(9, 1, 12), end: at(9, 1, 13), recurrence: 'FREQ=WEEKLY' })
+    event({ summary: 'Weekend by the sea', start: at(10, 21, 18), end: at(10, 26, 14) })
+    const entry = storage.put('Words.', 'text/markdown', [ENTRY])
+    storage.resources.get(`${entry}.meta`)!.body += `<${entry}> <http://purl.org/dc/terms/date> "2026-11-26"^^<http://www.w3.org/2001/XMLSchema#date> .\n`
+    const app = open()
+    await settle()
+    const lines = (selector: string) => app.findAll(selector).map(line => line.text().replace(/\s+/gu, ' ')).filter(line => line.includes('alendar'))
+
+    const month = () => lines('.c-moment')
+    expect(month()).toHaveLength(2)
+    expect(month()[0]).toMatch(/^12:00.*Choir practice/u)
+    expect(month()[1]).toMatch(/^Until 14:00.*Weekend by the sea/u)
+    await app.find('button[aria-label="2026-11-24"]').trigger('click')
+    expect(month()).toHaveLength(1)
+    expect(month()[0]).toMatch(/^All day.*Weekend by the sea/u)
+
+    await app.find('.c-tabbar').findAll('button').find(b => b.text() === 'Journal')!.trigger('click')
+    await settle()
+    for (const list of ['.c-dp-event', '.c-from-day li']) {
+      expect(lines(list), list).toHaveLength(2)
+      expect(lines(list)[0], list).toContain('12:00')
+      expect(lines(list)[1], list).toContain('Until 14:00')
+    }
+    app.unmount()
+
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('760px'), addEventListener: () => undefined, removeEventListener: () => undefined }))
+    const phone = open()
+    await settle()
+    await phone.find('.c-tabbar').findAll('button').find(b => b.text() === 'Journal')!.trigger('click')
+    expect(phone.findAll('.c-today-card li').map(line => line.find('small').text())).toEqual(['12:00 · Calendar', 'Until 14:00 · Calendar'])
+    phone.unmount()
+    vi.unstubAllGlobals()
   })
 
   it('lists the days of the month with entries in the Timeline, newest first', async () => {

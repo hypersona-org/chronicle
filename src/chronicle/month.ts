@@ -97,6 +97,11 @@ export function happening(events: CalendarEvent[], first: string, last: string):
   })
 }
 
+/** The time a moment shows: "10:00", or "Until 14:00" on the last day of a long event. */
+export function timeLabel(moment: Moment): string | undefined {
+  return moment.kind === 'event' && moment.until ? `Until ${moment.until}` : moment.time
+}
+
 const DAY = 24 * 60 * 60 * 1000
 
 /** What an event shows on a day: its start time on the first, its end time on the last, neither in between, or nothing at all. */
