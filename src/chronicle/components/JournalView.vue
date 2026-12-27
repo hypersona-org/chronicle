@@ -67,7 +67,7 @@ function names(entry: Entry): string[] {
         <ul>
           <li v-for="m in todays" :key="m.kind === 'todo' ? m.todo.iri : m.kind === 'event' ? m.event.iri + m.event.start : ''">
             <strong>{{ m.kind === 'todo' ? m.todo.name : m.kind === 'event' ? m.event.summary : '' }}</strong>
-            <small>{{ m.kind === 'todo' ? (m.reason === 'done' ? 'Done · Folio Tasks' : 'Due today · Folio Tasks') : [m.time ?? (m.until && `Until ${m.until}`), 'Calendar'].filter(Boolean).join(' · ') }}</small>
+            <small>{{ m.kind === 'todo' ? (m.reason === 'done' ? 'Done · Folio Tasks' : 'Due today · Folio Tasks') : [m.time ?? (m.kind === 'event' && m.until && `Until ${m.until}`), 'Calendar'].filter(Boolean).join(' · ') }}</small>
           </li>
         </ul>
       </section>
