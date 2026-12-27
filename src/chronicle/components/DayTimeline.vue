@@ -19,6 +19,7 @@ function entryLine(moment: Extract<Moment, { kind: 'entry' }>): string {
 
 function when(moment: Moment): string {
   if (moment.time) return moment.time
+  if (moment.kind === 'event' && moment.until) return `Until ${moment.until}`
   if (moment.kind === 'todo') return props.today ? 'Today' : 'All day'
   return 'All day'
 }

@@ -57,7 +57,7 @@ const also = computed(() => {
           </template>
           <template v-else-if="moment.kind === 'event'">
             <span class="c-event-mark" aria-hidden="true"><CIcon name="calendar" :size="14" /></span>
-            <span><strong>{{ moment.event.summary }}</strong><small>{{ [moment.time, moment.event.location, 'from your calendar'].filter(Boolean).join(' · ') }}</small></span>
+            <span><strong>{{ moment.event.summary }}</strong><small>{{ [moment.time ?? (moment.until && `Until ${moment.until}`), moment.event.location, 'from your calendar'].filter(Boolean).join(' · ') }}</small></span>
           </template>
         </li>
       </ul>

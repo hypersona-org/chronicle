@@ -78,7 +78,8 @@ export function dayMark(entries: Entry[], date: string): DayMark {
 
 export type Moment =
   | { kind: 'entry', time?: string, entry: Entry }
-  | { kind: 'event', time?: string, event: CalendarEvent }
+  /** `until` is set on the last day of an event of several days, when it ends at a time of that day. */
+  | { kind: 'event', time?: string, until?: string, event: CalendarEvent }
   | { kind: 'todo', time?: string, todo: Todo, reason: 'due' | 'done' }
 
 /**
@@ -96,9 +97,27 @@ export function happening(events: CalendarEvent[], first: string, last: string):
   })
 }
 
+const DAY = 24 * 60 * 60 * 1000
+
+/** What an event shows on a day: its start time on the first, its end time on the last, neither in between, or nothing at all. */
+function eventOn(event: CalendarEvent, date: string): { time?: string, until?: string } | undefined {
+  // The day an all-day event ends on is not in it: its end is the midnight after its last day.
+  if (event.allDay) {
+    const first = event.start.slice(0, 10)
+    return date === first || (date > first && date < (event.end ?? '').slice(0, 10)) ? {} : undefined
+  }
+  const start = local(event.start)
+  if (date === start.day) return start.time && start.time !== '00:00' ? { time: start.time } : {}
+  // An evening that ends after midnight belongs to the day it began.
+  if (!event.end || date < start.day || Date.parse(event.end) - Date.parse(event.start) < DAY) return undefined
+  const end = local(event.end)
+  if (date < end.day) return {}
+  return date === end.day && end.time && end.time !== '00:00' ? { until: end.time } : undefined
+}
+
 /**
- * One day: its entries, the calendar events that start on it (a repeating one on each day it happens), and the to-dos
- * due or done on it. Timed moments come first, in time order, then the ones without a time.
+ * One day: its entries, the calendar events on it (a repeating one on each day it happens, a long one on each day it
+ * lasts), and the to-dos due or done on it. Timed moments come first, in time order, then the ones without a time.
  */
 export function dayTimeline(date: string, entries: Entry[], events: CalendarEvent[], todos: Todo[]): Moment[] {
   const moments: Moment[] = []
@@ -106,8 +125,8 @@ export function dayTimeline(date: string, entries: Entry[], events: CalendarEven
   if (!isDay(date)) return moments
   entries.filter(entry => entry.day === date).forEach(entry => moments.push({ kind: 'entry', entry, ...(entry.body.time ? { time: entry.body.time } : {}) }))
   for (const event of happening(events, date, date)) {
-    const start = event.allDay ? { day: event.start.slice(0, 10) } : local(event.start)
-    if (start.day === date) moments.push({ kind: 'event', event, ...(start.time && start.time !== '00:00' ? { time: start.time } : {}) })
+    const on = eventOn(event, date)
+    if (on) moments.push({ kind: 'event', event, ...on })
   }
   for (const todo of todos) {
     const done = todo.done && todo.doneAt ? local(todo.doneAt) : undefined

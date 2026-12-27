@@ -53,6 +53,25 @@ describe('the month', () => {
     expect(dayTimeline('2027-05-12', [], [holiday, birthday], [])).toEqual([])
   })
 
+  it('puts an event of several days on each of its days, and ends it where it ends', () => {
+    const show = (event: Partial<CalendarEvent>, days: string[]) => days.map(day =>
+      dayTimeline(day, [], [{ iri: 'e1', summary: 'Away', start: '', attendees: [], ...event }], []).map(m => m.kind === 'event' ? m.time ?? (m.until ? `until ${m.until}` : 'all day') : '')[0])
+    const at = (day: number, hour: number) => new Date(2027, 3, day, hour).toISOString()
+
+    const holiday = { start: '2027-04-05T00:00:00+02:00', end: '2027-04-08T00:00:00+02:00', timeZone: 'Europe/Brussels', allDay: true }
+    const week = ['2027-04-04', '2027-04-05', '2027-04-06', '2027-04-07', '2027-04-08']
+    expect(show(holiday, week)).toEqual([undefined, 'all day', 'all day', 'all day', undefined])
+    // A repeating one, on the days of a later time.
+    expect(show({ ...holiday, start: '2026-04-05T00:00:00+02:00', end: '2026-04-08T00:00:00+02:00', recurrence: 'FREQ=YEARLY' }, week)).toEqual([undefined, 'all day', 'all day', 'all day', undefined])
+    expect(show({ ...holiday, end: undefined }, week)).toEqual([undefined, 'all day', undefined, undefined, undefined])
+
+    expect(show({ start: at(5, 9), end: at(7, 14) }, week)).toEqual([undefined, '09:00', 'all day', 'until 14:00', undefined])
+    expect(show({ start: at(5, 9), end: at(7, 0) }, week)).toEqual([undefined, '09:00', 'all day', undefined, undefined])
+    // An evening past midnight, and an event without an end.
+    expect(show({ start: at(5, 20), end: at(6, 2) }, week)).toEqual([undefined, '20:00', undefined, undefined, undefined])
+    expect(show({ start: at(5, 20) }, week)).toEqual([undefined, '20:00', undefined, undefined, undefined])
+  })
+
   it('counts the month, and who was there most', () => {
     const entries = [entry('2026-11-26', { place: 'Kouter', photos: [{ iri: 'a', caption: '' }, { iri: 'b', caption: '' }] }, [anna.iri]), entry('2026-11-20', { place: 'kouter' }, [anna.record!]), entry('2026-10-31', { place: 'Elsewhere' })]
     expect(monthStats(entries, [anna], 2026, 11)).toEqual({ entries: 2, photos: 2, places: 1, companion: { person: anna, count: 2 } })
