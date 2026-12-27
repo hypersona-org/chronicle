@@ -114,7 +114,7 @@ describe('Chronicle', { timeout: 15_000 }, () => {
   it('shows a repeating and a long event of the day in Month and next to the entry', async () => {
     const event = (fields: object) => storage.put(JSON.stringify({ '@context': contextOf('Event'), '@id': '', '@type': 'Event', ...fields }), 'application/ld+json', [EVENT])
     const at = (month: number, day: number, hour: number) => new Date(2026, month, day, hour).toISOString()
-    event({ summary: 'Choir practice', start: at(9, 1, 12), end: at(9, 1, 13), recurrence: 'FREQ=WEEKLY' })
+    event({ summary: 'Choir practice', start: at(10, 5, 12), end: at(10, 5, 13), recurrence: 'FREQ=WEEKLY' })
     event({ summary: 'Weekend by the sea', start: at(10, 21, 18), end: at(10, 26, 14) })
     const entry = storage.put('Words.', 'text/markdown', [ENTRY])
     storage.resources.get(`${entry}.meta`)!.body += `<${entry}> <http://purl.org/dc/terms/date> "2026-11-26"^^<http://www.w3.org/2001/XMLSchema#date> .\n`
