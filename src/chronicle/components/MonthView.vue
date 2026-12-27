@@ -4,7 +4,7 @@ import { SelectRoot, SelectTrigger } from 'reka-ui'
 import { SelectContent, SelectItem } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { Journal } from '../journal'
-import { counted, daySky, dayTimeline, dayTitle, entriesByMonth, entriesInYear, inMonth, monthName, monthStats, parseDay, pickableYears, places } from '../month'
+import { counted, daySky, dayTimeline, dayTitle, entriesByMonth, entriesInYear, happening, inMonth, monthName, monthStats, parseDay, pickableYears, places } from '../month'
 import CalendarGrid from './CalendarGrid.vue'
 import DayTimeline from './DayTimeline.vue'
 import PlacesMap from './PlacesMap.vue'
@@ -31,7 +31,10 @@ const sky = computed(() => {
 const days = computed(() => {
   const all = new Set<string>()
   state.value.entries.forEach(entry => inMonth(entry.day, year.value, month.value) && all.add(entry.day))
-  return [...all].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).reverse().map(date => ({ date, moments: dayTimeline(date, state.value.entries, state.value.events, state.value.todos) }))
+  // The repeating events are worked out once for the month, not again for each day.
+  const dates = [...all].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).reverse()
+  const events = dates.length ? happening(state.value.events, dates.at(-1)!, dates[0]!) : []
+  return dates.map(date => ({ date, moments: dayTimeline(date, state.value.entries, events, state.value.todos) }))
 })
 
 /** The years and months the title offers to jump to, with how many entries each holds. */

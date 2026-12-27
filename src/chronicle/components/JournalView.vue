@@ -65,7 +65,7 @@ function names(entry: Entry): string[] {
       <section v-if="todays.length" class="c-card c-today-card">
         <header><span class="c-eyebrow c-muted">From your day</span><span class="c-faint">Not in the journal yet</span></header>
         <ul>
-          <li v-for="m in todays" :key="m.kind === 'todo' ? m.todo.iri : m.kind === 'event' ? m.event.iri : ''">
+          <li v-for="m in todays" :key="m.kind === 'todo' ? m.todo.iri : m.kind === 'event' ? m.event.iri + m.event.start : ''">
             <strong>{{ m.kind === 'todo' ? m.todo.name : m.kind === 'event' ? m.event.summary : '' }}</strong>
             <small>{{ m.kind === 'todo' ? (m.reason === 'done' ? 'Done · Folio Tasks' : 'Due today · Folio Tasks') : [m.time, 'Calendar'].filter(Boolean).join(' · ') }}</small>
           </li>

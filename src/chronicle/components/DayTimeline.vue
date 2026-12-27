@@ -25,7 +25,7 @@ function when(moment: Moment): string {
 
 function key(moment: Moment): string {
   if (moment.kind === 'entry') return moment.entry.iri
-  if (moment.kind === 'event') return moment.event.iri
+  if (moment.kind === 'event') return moment.event.iri + moment.event.start
   return moment.todo.iri
 }
 </script>

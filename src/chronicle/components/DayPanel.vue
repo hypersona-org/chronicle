@@ -38,7 +38,7 @@ const photos = computed(() => together.value.flatMap(e => e.body.photos.map(p =>
         <small>{{ [sky.sunrise ? (words || degrees ? `Sunrise ${sky.sunrise}` : sky.sunrise) : '', sky.town ?? sky.place].filter(Boolean).join(' · ') }}</small>
       </span>
     </div>
-    <div v-for="m in events" :key="m.kind === 'event' ? m.event.iri : ''" class="c-dp-event">
+    <div v-for="m in events" :key="m.kind === 'event' ? m.event.iri + m.event.start : ''" class="c-dp-event">
       <span class="c-dp-mark" aria-hidden="true"><CIcon name="calendar" :size="14" /></span>
       <span v-if="m.kind === 'event'"><strong>{{ m.event.summary }}</strong><small>{{ [m.time, 'from your calendar'].filter(Boolean).join(' · ') }}</small></span>
     </div>

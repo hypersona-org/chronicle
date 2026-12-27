@@ -49,7 +49,7 @@ const also = computed(() => {
     <section v-if="fromDay.length" class="c-card c-from-day">
       <header><span class="c-eyebrow c-muted">From your day</span><span class="c-faint">Read from your calendar and Folio Tasks</span></header>
       <ul>
-        <li v-for="moment in fromDay" :key="moment.kind === 'event' ? moment.event.iri : moment.kind === 'todo' ? moment.todo.iri : ''">
+        <li v-for="moment in fromDay" :key="moment.kind === 'event' ? moment.event.iri + moment.event.start : moment.kind === 'todo' ? moment.todo.iri : ''">
           <template v-if="moment.kind === 'todo'">
             <span class="c-ring" :class="{ 'is-done': moment.todo.done }" aria-hidden="true" />
             <span><strong>{{ moment.todo.name }}</strong><small>{{ moment.reason === 'done' ? 'Done' : 'Due this day' }} · Folio Tasks</small></span>

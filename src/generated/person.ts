@@ -28,7 +28,7 @@ export const personShape: ShapeBinding<Person> = {
     nickname: {"iri":"http://www.w3.org/2006/vcard/ns#nickname","kind":"string","required":false},
     email: {"iri":"http://www.w3.org/2006/vcard/ns#hasEmail","kind":"iri","required":false,"many":true},
     telephone: {"iri":"http://www.w3.org/2006/vcard/ns#hasTelephone","kind":"iri","required":false,"many":true},
-    birthday: {"iri":"http://www.w3.org/2006/vcard/ns#bday","kind":"string","required":false},
+    birthday: {"iri":"http://www.w3.org/2006/vcard/ns#bday","kind":"date","required":false},
     organization: {"iri":"http://www.w3.org/2006/vcard/ns#organization-name","kind":"string","required":false},
     note: {"iri":"http://www.w3.org/2006/vcard/ns#note","kind":"string","required":false},
     photo: {"iri":"http://www.w3.org/2006/vcard/ns#hasPhoto","kind":"iri","required":false},

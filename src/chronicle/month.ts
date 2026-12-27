@@ -1,3 +1,4 @@
+import { occurrences } from '@hypersona-org/sdk/recurrence'
 import type { CalendarEvent, Entry, Person, Todo } from './journal'
 import { sunriseTime } from './sun'
 
@@ -81,16 +82,31 @@ export type Moment =
   | { kind: 'todo', time?: string, todo: Todo, reason: 'due' | 'done' }
 
 /**
- * One day: its entries, the calendar events that start on it, and the to-dos due or done on it. Timed moments come
- * first, in time order, then the ones without a time.
+ * The events from one day up to and including another, a repeating one once for each time it happens, with the start
+ * and end of that time. Events that happen once are left as they are.
+ */
+export function happening(events: CalendarEvent[], first: string, last: string): CalendarEvent[] {
+  const to = parseDay(last)
+  to.setDate(to.getDate() + 1)
+  const range = { from: parseDay(first), to }
+  return events.flatMap(event => {
+    const { recurrence, exceptions: _, ...once } = event
+    // An all-day event goes through too: its day is the one of its own time zone, not of this device's.
+    return recurrence || event.allDay ? occurrences(event, range).map(time => ({ ...once, ...time })) : [event]
+  })
+}
+
+/**
+ * One day: its entries, the calendar events that start on it (a repeating one on each day it happens), and the to-dos
+ * due or done on it. Timed moments come first, in time order, then the ones without a time.
  */
 export function dayTimeline(date: string, entries: Entry[], events: CalendarEvent[], todos: Todo[]): Moment[] {
   const moments: Moment[] = []
   // An entry without a date has no day for the calendar or the to-dos to fall on.
   if (!isDay(date)) return moments
   entries.filter(entry => entry.day === date).forEach(entry => moments.push({ kind: 'entry', entry, ...(entry.body.time ? { time: entry.body.time } : {}) }))
-  for (const event of events) {
-    const start = local(event.start)
+  for (const event of happening(events, date, date)) {
+    const start = event.allDay ? { day: event.start.slice(0, 10) } : local(event.start)
     if (start.day === date) moments.push({ kind: 'event', event, ...(start.time && start.time !== '00:00' ? { time: start.time } : {}) })
   }
   for (const todo of todos) {
