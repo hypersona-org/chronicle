@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/hypersona-org/chronicle/compare/v1.1.1...v1.2.0) (2026-12-27)
+
+
+### Features
+
+* show the small Hypersona mark on the signed-out page ([#52](https://github.com/hypersona-org/chronicle/issues/52)) ([5eebab3](https://github.com/hypersona-org/chronicle/commit/5eebab306cef7281181a5bbf79bcd1de1ec4d265))
+
 ## [1.1.1](https://github.com/hypersona-org/chronicle/compare/v1.1.0...v1.1.1) (2026-12-26)
 
 
