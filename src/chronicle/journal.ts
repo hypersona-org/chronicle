@@ -1,6 +1,7 @@
 import { reactive } from 'vue'
 import type { Client, FileData, FileKind, Member } from '@hypersona-org/sdk'
 import { LwsError, findOrCreateContainer, inParallel, sameVersion } from '@hypersona-org/sdk'
+import type { Timed } from '@hypersona-org/sdk/recurrence'
 import type { Folder, Row, Synced, SyncOptions } from '@hypersona-org/sdk/sync'
 import { openFileSync, openSync } from '@hypersona-org/sdk/sync'
 import type { Event as StoredEvent } from '@/generated/event'
@@ -78,11 +79,10 @@ export interface Person {
   note?: string
 }
 
-export interface CalendarEvent {
+/** An event as another app stored it: a repeating one is one event, with the start of its first time (`Timed`). */
+export interface CalendarEvent extends Timed {
   iri: string
   summary: string
-  start: string
-  end?: string
   location?: string
   attendees: string[]
 }
@@ -617,8 +617,12 @@ function personOf(row: Row<StoredPerson>): Person {
 }
 
 function eventOf(row: Row<StoredEvent>): CalendarEvent {
-  const { summary, start, end, location } = row.data
-  return { iri: row.key, summary, start, attendees: row.data.attendee ?? [], ...(end ? { end } : {}), ...(location ? { location } : {}) }
+  const { summary, start, end, location, recurrence, timeZone, allDay, exceptions, attendee } = row.data
+  return {
+    iri: row.key, summary, start, attendees: attendee ?? [],
+    ...(end ? { end } : {}), ...(location ? { location } : {}),
+    ...(recurrence ? { recurrence } : {}), ...(timeZone ? { timeZone } : {}), ...(allDay ? { allDay } : {}), ...(exceptions?.length ? { exceptions } : {}),
+  }
 }
 
 function todoOf(row: Row<StoredTodo>): Todo {

@@ -12,12 +12,17 @@ export interface Event {
   recurrence?: string
   attendee?: string[]
   uid?: string
+  allDay?: boolean
+  timeZone?: string
+  exceptions?: string[]
+  organizer?: string
+  url?: string
 }
 
 export const eventShape: ShapeBinding<Event> = {
-  package: { slug: "calendar", version: "1.0.0" },
+  package: { slug: "calendar", version: "1.1.0" },
   name: "Event",
-  iri: "https://hypersona.org/shapehub/calendar@1.0.0#Event",
+  iri: "https://hypersona.org/shapehub/calendar@1.1.0#Event",
   targetClass: "http://www.w3.org/2002/12/cal/ical#Vevent",
   properties: {
     summary: {"iri":"http://www.w3.org/2002/12/cal/ical#summary","kind":"string","required":true,"minLength":1},
@@ -28,5 +33,10 @@ export const eventShape: ShapeBinding<Event> = {
     recurrence: {"iri":"http://www.w3.org/2002/12/cal/ical#rrule","kind":"string","required":false},
     attendee: {"iri":"http://www.w3.org/2002/12/cal/ical#attendee","kind":"iri","required":false,"many":true},
     uid: {"iri":"http://www.w3.org/2002/12/cal/ical#uid","kind":"string","required":false},
+    allDay: {"iri":"https://hypersona.org/ns/calendar#allDay","kind":"boolean","required":false},
+    timeZone: {"iri":"https://hypersona.org/ns/calendar#timeZone","kind":"string","required":false,"minLength":1},
+    exceptions: {"iri":"http://www.w3.org/2002/12/cal/ical#exdate","kind":"dateTime","required":false,"many":true},
+    organizer: {"iri":"http://www.w3.org/2002/12/cal/ical#organizer","kind":"iri","required":false},
+    url: {"iri":"http://www.w3.org/2002/12/cal/ical#url","kind":"iri","required":false},
   },
 }

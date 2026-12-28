@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CalendarEvent, Entry, Person, Todo } from './journal'
-import { counted, dayLong, dayMark, dayOfMonth, daySky, dayTimeline, dayTitle, entriesByMonth, entriesInYear, isDay, layout, monthGrid, monthStats, pickableYears, places, weekdayShort } from './month'
+import { counted, dayLong, dayMark, dayOfMonth, daySky, dayTimeline, dayTitle, entriesByMonth, entriesInYear, happening, isDay, layout, monthGrid, monthStats, pickableYears, places, weekdayShort } from './month'
 
 const anna: Person = { iri: 'urn:uuid:anna', node: 'urn:uuid:anna', record: 'https://h.test/r/anna', name: 'Anna Peeters', email: [], telephone: [] }
 
@@ -33,6 +33,43 @@ describe('the month', () => {
     ]
     const moments = dayTimeline('2026-11-26', [entry('2026-11-26', { time: '08:40' })], events, todos)
     expect(moments.map(m => [m.kind, m.time])).toEqual([['todo', '07:30'], ['entry', '08:40'], ['event', '10:00'], ['todo', undefined]])
+  })
+
+  it('puts a repeating event on every day it happens, without the times that are skipped', () => {
+    // Noon, so that it is the same day in every time zone the tests run in.
+    const lesson: CalendarEvent = { iri: 'e1', summary: 'Piano lesson', start: '2027-01-12T12:00:00Z', end: '2027-01-12T12:45:00Z', recurrence: 'FREQ=WEEKLY;BYDAY=TU;UNTIL=20270223', timeZone: 'UTC', exceptions: ['2027-02-09T12:00:00Z'], attendees: [] }
+    const on = (day: string) => dayTimeline(day, [], [lesson], []).map(m => m.kind === 'event' && m.event.start.slice(0, 10))
+    expect(on('2027-01-12')).toEqual(['2027-01-12'])
+    expect(on('2027-01-26')).toEqual(['2027-01-26'])
+    for (const none of ['2027-01-05', '2027-01-13', '2027-02-09', '2027-03-02']) expect(on(none)).toEqual([])
+    const february = happening([lesson], '2027-02-01', '2027-02-28')
+    expect(february.map(event => [event.start.slice(0, 10), event.recurrence])).toEqual([['2027-02-02', undefined], ['2027-02-16', undefined], ['2027-02-23', undefined]])
+  })
+
+  it('puts an all-day event on its own day without a time, wherever the person is', () => {
+    const holiday: CalendarEvent = { iri: 'e1', summary: 'Holiday', start: '2027-05-13T00:00:00+14:00', end: '2027-05-14T00:00:00+14:00', timeZone: 'Pacific/Kiritimati', allDay: true, attendees: [] }
+    const birthday = { ...holiday, iri: 'e2', start: '2020-05-13T00:00:00+14:00', end: '2020-05-14T00:00:00+14:00', recurrence: 'FREQ=YEARLY' }
+    expect(dayTimeline('2027-05-13', [], [holiday, birthday], []).map(m => [m.kind, m.time])).toEqual([['event', undefined], ['event', undefined]])
+    expect(dayTimeline('2027-05-12', [], [holiday, birthday], [])).toEqual([])
+  })
+
+  it('puts an event of several days on each of its days, and ends it where it ends', () => {
+    const show = (event: Partial<CalendarEvent>, days: string[]) => days.map(day =>
+      dayTimeline(day, [], [{ iri: 'e1', summary: 'Away', start: '', attendees: [], ...event }], []).map(m => m.kind === 'event' ? m.time ?? (m.until ? `until ${m.until}` : 'all day') : '')[0])
+    const at = (day: number, hour: number) => new Date(2027, 3, day, hour).toISOString()
+
+    const holiday = { start: '2027-04-05T00:00:00+02:00', end: '2027-04-08T00:00:00+02:00', timeZone: 'Europe/Brussels', allDay: true }
+    const week = ['2027-04-04', '2027-04-05', '2027-04-06', '2027-04-07', '2027-04-08']
+    expect(show(holiday, week)).toEqual([undefined, 'all day', 'all day', 'all day', undefined])
+    // A repeating one, on the days of a later time.
+    expect(show({ ...holiday, start: '2026-04-05T00:00:00+02:00', end: '2026-04-08T00:00:00+02:00', recurrence: 'FREQ=YEARLY' }, week)).toEqual([undefined, 'all day', 'all day', 'all day', undefined])
+    expect(show({ ...holiday, end: undefined }, week)).toEqual([undefined, 'all day', undefined, undefined, undefined])
+
+    expect(show({ start: at(5, 9), end: at(7, 14) }, week)).toEqual([undefined, '09:00', 'all day', 'until 14:00', undefined])
+    expect(show({ start: at(5, 9), end: at(7, 0) }, week)).toEqual([undefined, '09:00', 'all day', undefined, undefined])
+    // An evening past midnight, and an event without an end.
+    expect(show({ start: at(5, 20), end: at(6, 2) }, week)).toEqual([undefined, '20:00', undefined, undefined, undefined])
+    expect(show({ start: at(5, 20) }, week)).toEqual([undefined, '20:00', undefined, undefined, undefined])
   })
 
   it('counts the month, and who was there most', () => {

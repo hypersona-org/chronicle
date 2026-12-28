@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Journal } from '../journal'
 import type { Moment } from '../month'
+import { timeLabel } from '../month'
 import PhotoImg from './PhotoImg.vue'
 
 const props = defineProps<{ journal: Journal, moments: Moment[], today: boolean, tasksUrl?: string }>()
@@ -18,14 +19,15 @@ function entryLine(moment: Extract<Moment, { kind: 'entry' }>): string {
 }
 
 function when(moment: Moment): string {
-  if (moment.time) return moment.time
+  const time = timeLabel(moment)
+  if (time) return time
   if (moment.kind === 'todo') return props.today ? 'Today' : 'All day'
   return 'All day'
 }
 
 function key(moment: Moment): string {
   if (moment.kind === 'entry') return moment.entry.iri
-  if (moment.kind === 'event') return moment.event.iri
+  if (moment.kind === 'event') return moment.event.iri + moment.event.start
   return moment.todo.iri
 }
 </script>

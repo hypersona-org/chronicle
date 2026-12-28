@@ -24,7 +24,7 @@ const CONFORMS_TO = 'http://purl.org/dc/terms/conformsTo'
 
 const SHAPES = [
   { slug: 'people', version: '1.0.0', name: 'Person', targetClass: 'http://www.w3.org/2006/vcard/ns#Individual', context: personContext, schema: personSchema },
-  { slug: 'calendar', version: '1.0.0', name: 'Event', targetClass: 'http://www.w3.org/2002/12/cal/ical#Vevent', context: eventContext, schema: eventSchema },
+  { slug: 'calendar', version: '1.1.0', name: 'Event', targetClass: 'http://www.w3.org/2002/12/cal/ical#Vevent', context: eventContext, schema: eventSchema },
   { slug: 'todo', version: '1.4.0', name: 'Todo', targetClass: 'https://schema.org/Action', context: todoContext, schema: todoSchema },
 ]
 const shapeFile = (shape: typeof SHAPES[number], file: string) => `${BASE}/shapes/${shape.slug}/${shape.version}/${shape.name}.${file}`

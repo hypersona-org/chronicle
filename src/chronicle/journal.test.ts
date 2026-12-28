@@ -148,6 +148,18 @@ describe('the journal', () => {
     expect(storage.sent.filter(sent => sent.method !== 'GET' && sent.method !== 'HEAD' && sent.url !== `${BASE}/p/${PERSONA}/types/search`)).toEqual([])
   })
 
+  it('reads when a repeating event happens, also of an event stored with the first version of the kind', async () => {
+    const ical = 'http://www.w3.org/2002/12/cal/ical#'
+    const time = (value: string) => ({ '@value': value, '@type': 'http://www.w3.org/2001/XMLSchema#dateTime' })
+    const event = { '@id': '', '@type': `${ical}Vevent`, [`${ical}dtstart`]: time('2027-01-12T17:00:00+01:00'), [`${ical}rrule`]: 'FREQ=WEEKLY;BYDAY=TU' }
+    storage.put(JSON.stringify({ ...event, [`${ical}summary`]: 'Choir' }), 'application/ld+json', ['https://hypersona.org/shapehub/calendar@1.0.0#Event'])
+    storage.put(JSON.stringify({ ...event, [`${ical}summary`]: 'Piano lesson', [`${ical}exdate`]: time('2027-02-09T17:00:00+01:00'), 'https://hypersona.org/ns/calendar#timeZone': 'Europe/Brussels', 'https://hypersona.org/ns/calendar#allDay': true }), 'application/ld+json', [EVENT])
+    await journal.refresh()
+    const [choir, lesson] = [...journal.state.events].sort((a, b) => a.summary.localeCompare(b.summary))
+    expect(choir).toMatchObject({ summary: 'Choir', recurrence: 'FREQ=WEEKLY;BYDAY=TU' })
+    expect(lesson).toMatchObject({ summary: 'Piano lesson', recurrence: 'FREQ=WEEKLY;BYDAY=TU', timeZone: 'Europe/Brussels', allDay: true, exceptions: ['2027-02-09T17:00:00+01:00'] })
+  })
+
   it('finds entries and people wherever they are, by kind', async () => {
     const elsewhere = storage.put('Written by another journal app.', 'text/markdown', [ENTRY])
     storage.put(JSON.stringify({ '@id': 'urn:uuid:p', '@type': 'http://www.w3.org/2006/vcard/ns#Individual', 'http://www.w3.org/2006/vcard/ns#fn': 'Ruben Claes' }), 'application/ld+json', [PERSON])

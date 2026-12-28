@@ -2,7 +2,7 @@
 import { Button } from '@/components/ui/button'
 import { computed } from 'vue'
 import type { Entry, Journal } from '../journal'
-import { dayLong, dayTimeline } from '../month'
+import { dayLong, dayTimeline, timeLabel } from '../month'
 import CIcon from './CIcon.vue'
 import PersonChip from './PersonChip.vue'
 import PhotoImg from './PhotoImg.vue'
@@ -49,7 +49,7 @@ const also = computed(() => {
     <section v-if="fromDay.length" class="c-card c-from-day">
       <header><span class="c-eyebrow c-muted">From your day</span><span class="c-faint">Read from your calendar and Folio Tasks</span></header>
       <ul>
-        <li v-for="moment in fromDay" :key="moment.kind === 'event' ? moment.event.iri : moment.kind === 'todo' ? moment.todo.iri : ''">
+        <li v-for="moment in fromDay" :key="moment.kind === 'event' ? moment.event.iri + moment.event.start : moment.kind === 'todo' ? moment.todo.iri : ''">
           <template v-if="moment.kind === 'todo'">
             <span class="c-ring" :class="{ 'is-done': moment.todo.done }" aria-hidden="true" />
             <span><strong>{{ moment.todo.name }}</strong><small>{{ moment.reason === 'done' ? 'Done' : 'Due this day' }} · Folio Tasks</small></span>
@@ -57,7 +57,7 @@ const also = computed(() => {
           </template>
           <template v-else-if="moment.kind === 'event'">
             <span class="c-event-mark" aria-hidden="true"><CIcon name="calendar" :size="14" /></span>
-            <span><strong>{{ moment.event.summary }}</strong><small>{{ [moment.time, moment.event.location, 'from your calendar'].filter(Boolean).join(' · ') }}</small></span>
+            <span><strong>{{ moment.event.summary }}</strong><small>{{ [timeLabel(moment), moment.event.location, 'from your calendar'].filter(Boolean).join(' · ') }}</small></span>
           </template>
         </li>
       </ul>

@@ -1,3 +1,4 @@
+import { occurrences } from '@hypersona-org/sdk/recurrence'
 import type { CalendarEvent, Entry, Person, Todo } from './journal'
 import { sunriseTime } from './sun'
 
@@ -77,21 +78,60 @@ export function dayMark(entries: Entry[], date: string): DayMark {
 
 export type Moment =
   | { kind: 'entry', time?: string, entry: Entry }
-  | { kind: 'event', time?: string, event: CalendarEvent }
+  /** `until` is set on the last day of an event of several days, when it ends at a time of that day. */
+  | { kind: 'event', time?: string, until?: string, event: CalendarEvent }
   | { kind: 'todo', time?: string, todo: Todo, reason: 'due' | 'done' }
 
 /**
- * One day: its entries, the calendar events that start on it, and the to-dos due or done on it. Timed moments come
- * first, in time order, then the ones without a time.
+ * The events from one day up to and including another, a repeating one once for each time it happens, with the start
+ * and end of that time. Events that happen once are left as they are.
+ */
+export function happening(events: CalendarEvent[], first: string, last: string): CalendarEvent[] {
+  const to = parseDay(last)
+  to.setDate(to.getDate() + 1)
+  const range = { from: parseDay(first), to }
+  return events.flatMap(event => {
+    const { recurrence, exceptions: _, ...once } = event
+    // An all-day event goes through too: its day is the one of its own time zone, not of this device's.
+    return recurrence || event.allDay ? occurrences(event, range).map(time => ({ ...once, ...time })) : [event]
+  })
+}
+
+/** The time a moment shows: "10:00", or "Until 14:00" on the last day of a long event. */
+export function timeLabel(moment: Moment): string | undefined {
+  return moment.kind === 'event' && moment.until ? `Until ${moment.until}` : moment.time
+}
+
+const DAY = 24 * 60 * 60 * 1000
+
+/** What an event shows on a day: its start time on the first, its end time on the last, neither in between, or nothing at all. */
+function eventOn(event: CalendarEvent, date: string): { time?: string, until?: string } | undefined {
+  // The day an all-day event ends on is not in it: its end is the midnight after its last day.
+  if (event.allDay) {
+    const first = event.start.slice(0, 10)
+    return date === first || (date > first && date < (event.end ?? '').slice(0, 10)) ? {} : undefined
+  }
+  const start = local(event.start)
+  if (date === start.day) return start.time && start.time !== '00:00' ? { time: start.time } : {}
+  // An evening that ends after midnight belongs to the day it began.
+  if (!event.end || date < start.day || Date.parse(event.end) - Date.parse(event.start) < DAY) return undefined
+  const end = local(event.end)
+  if (date < end.day) return {}
+  return date === end.day && end.time && end.time !== '00:00' ? { until: end.time } : undefined
+}
+
+/**
+ * One day: its entries, the calendar events on it (a repeating one on each day it happens, a long one on each day it
+ * lasts), and the to-dos due or done on it. Timed moments come first, in time order, then the ones without a time.
  */
 export function dayTimeline(date: string, entries: Entry[], events: CalendarEvent[], todos: Todo[]): Moment[] {
   const moments: Moment[] = []
   // An entry without a date has no day for the calendar or the to-dos to fall on.
   if (!isDay(date)) return moments
   entries.filter(entry => entry.day === date).forEach(entry => moments.push({ kind: 'entry', entry, ...(entry.body.time ? { time: entry.body.time } : {}) }))
-  for (const event of events) {
-    const start = local(event.start)
-    if (start.day === date) moments.push({ kind: 'event', event, ...(start.time && start.time !== '00:00' ? { time: start.time } : {}) })
+  for (const event of happening(events, date, date)) {
+    const on = eventOn(event, date)
+    if (on) moments.push({ kind: 'event', event, ...on })
   }
   for (const todo of todos) {
     const done = todo.done && todo.doneAt ? local(todo.doneAt) : undefined
