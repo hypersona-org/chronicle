@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/hypersona-org/chronicle/compare/v1.2.0...v1.3.0) (2026-12-28)
+
+
+### Features
+
+* show repeating and long events on every day they happen ([#51](https://github.com/hypersona-org/chronicle/issues/51)) ([7a78b7e](https://github.com/hypersona-org/chronicle/commit/7a78b7e6fea4ad5c5737f830ac6cc8214d3ae6ff))
+
 ## [1.2.0](https://github.com/hypersona-org/chronicle/compare/v1.1.1...v1.2.0) (2026-12-27)
 
 
