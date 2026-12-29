@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/hypersona-org/chronicle/compare/v1.3.0...v1.3.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** move to @hypersona-org/sdk 0.18.1, so a save moves a document to the version it was written for ([#55](https://github.com/hypersona-org/chronicle/issues/55)) ([84676f6](https://github.com/hypersona-org/chronicle/commit/84676f63345224e404e686a7d8eb491d3ee41283))
+
 ## [1.3.0](https://github.com/hypersona-org/chronicle/compare/v1.2.0...v1.3.0) (2026-12-28)
 
 
