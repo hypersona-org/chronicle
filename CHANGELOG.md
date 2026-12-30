@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.2](https://github.com/hypersona-org/chronicle/compare/v1.3.1...v1.3.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** move to @hypersona-org/sdk 0.18.2, so connecting again works the first time ([#57](https://github.com/hypersona-org/chronicle/issues/57)) ([c62eb96](https://github.com/hypersona-org/chronicle/commit/c62eb96407a965972d9993695d041b17eabae904))
+
 ## [1.3.1](https://github.com/hypersona-org/chronicle/compare/v1.3.0...v1.3.1) (2026-12-29)
 
 
