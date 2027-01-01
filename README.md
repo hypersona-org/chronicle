@@ -6,7 +6,7 @@ It runs at https://chronicle.hypersona.org against the production Hypersona.
 
 ## Run it
 
-You need Node 22 or later.
+You need Node 22.12 or later.
 
 ```shell
 npm ci
