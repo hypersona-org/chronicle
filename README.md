@@ -27,7 +27,7 @@ npm run dev         # http://localhost:5183, against a local Hypersona (public/c
 - **SonarQube Cloud.** `.github/workflows/sonar.yml` runs SonarQube Cloud on every pull request and every push to `main` (project `hypersona-org_chronicle`, settings in `sonar-project.properties`), with the coverage of `npm run coverage`. It needs no token in the repository: it signs in with the workflow's own GitHub identity (secretless analysis).
 - **Offline.** Chronicle installs as a PWA (`public/manifest.webmanifest`). Its service worker keeps every script and style of the build on the device, so a page an older build still serves loads its own chunks after a release; the data offline is the SDK sync's device copy and outbox.
 - **Shapes.** Chronicle uses the kinds Hypersona ships (`journal`, `people`, `calendar`, `todo`), so this repository publishes no shape package.
-- **Legal.** The short Folio and Chronicle terms, privacy notice and list of providers are in [`legal/`](legal/README.md) and shown at `/legal/{name}`. Published, version 1.0 of 4 December 2026.
+- **Legal.** The short Folio and Chronicle terms, privacy notice and list of providers are in [`legal/`](legal/README.md) and shown at `/legal/{name}`. Published: the terms and the list of providers at version 1.0 of 4 December 2026, the privacy notice at version 1.2 of 2 January 2027.
 
 ## Releases
 
