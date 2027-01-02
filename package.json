@@ -26,7 +26,7 @@
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "@fontsource-variable/literata": "^5.3.1",
     "@fontsource/instrument-serif": "^6.0.0",
-    "@hypersona-org/sdk": "0.21.0",
+    "@hypersona-org/sdk": "0.22.0",
     "@tanstack/db": "1.0.0-rc.1.10",
     "@tanstack/offline-transactions": "1.2.1",
     "@vueuse/core": "^15.1.0",
