@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.4](https://github.com/hypersona-org/chronicle/compare/v1.3.3...v1.3.4) (2027-01-02)
+
+
+### Bug Fixes
+
+* take SDK 0.22.0 (HYP-166) ([#67](https://github.com/hypersona-org/chronicle/issues/67)) ([6870246](https://github.com/hypersona-org/chronicle/commit/6870246c010a93c804957a7fff0986dc7feb77a3))
+
 ## [1.3.3](https://github.com/hypersona-org/chronicle/compare/v1.3.2...v1.3.3) (2027-01-02)
 
 
